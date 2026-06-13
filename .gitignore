@@ -1,0 +1,7 @@
+# Configuration locale d'aperçu / outillage (serveur de prévisualisation)
+.claude/
+
+# Fichiers système
+Thumbs.db
+Desktop.ini
+.DS_Store

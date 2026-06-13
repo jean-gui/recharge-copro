@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Recharge VE en copropriété — ZePlug vs Enedis : étude de rentabilité</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1d212b; --line:#2a2f3a;
+    --txt:#e7ebf2; --muted:#9aa4b2; --accent:#4dabf7;
+    --zp1:#fd7e14; --zp2:#fab005; --zp3:#e64980; --eb:#1971c2; --ehc:#4263eb; --et:#37b24d;
+    --tsc:#9775fa; --ohm:#66a80f; --dyn:#15aabf; --cust:#adb5bd;
+    --good:#2f9e44; --bad:#e03131; --warn:#f08c00;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:linear-gradient(180deg,#0c0e12,#0f1115 240px);
+    color:var(--txt); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:0 0 80px;
+  }
+  header.hero{
+    padding:38px 24px 26px; max-width:1180px; margin:0 auto;
+  }
+  header.hero h1{font-size:28px; margin:0 0 6px; letter-spacing:-.3px}
+  header.hero p{color:var(--muted); margin:.25em 0; max-width:760px}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+  .grid{display:grid; gap:20px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px}
+  .card h2{margin:0 0 4px; font-size:19px}
+  .card h3{margin:18px 0 8px; font-size:15px; color:var(--accent); text-transform:uppercase; letter-spacing:.5px; font-weight:600}
+  .sub{color:var(--muted); font-size:13.5px; margin:0 0 14px}
+
+  /* config panel */
+  .cfg-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px 26px}
+  .field{display:flex; flex-direction:column; gap:5px}
+  .field label{font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; gap:8px}
+  .field .hint{color:#6b7686; font-size:11px}
+  .field input[type=number]{
+    background:var(--panel2); border:1px solid var(--line); color:var(--txt);
+    border-radius:8px; padding:8px 10px; font-size:14px; width:100%;
+  }
+  .field input:focus{outline:none; border-color:var(--accent)}
+  .field input[type=range]{width:100%}
+  .rangeval{color:var(--txt); font-weight:600}
+  fieldset{border:1px solid var(--line); border-radius:10px; padding:14px 16px 16px; margin:0}
+  fieldset legend{padding:0 8px; font-weight:600; font-size:13.5px}
+  legend .dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle}
+  .cols-2{display:grid; grid-template-columns:1fr 1fr; gap:14px 22px}
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:6px}
+  button.btn{
+    background:var(--panel2); border:1px solid var(--line); color:var(--txt);
+    border-radius:8px; padding:9px 14px; font-size:13.5px; cursor:pointer;
+  }
+  button.btn:hover{border-color:var(--accent)}
+  button.btn.primary{background:var(--accent); border-color:var(--accent); color:#06121f; font-weight:600}
+
+  /* verdict */
+  .verdict{
+    background:linear-gradient(135deg,#13261a,#16202b); border:1px solid #265c39;
+    border-radius:var(--radius); padding:18px 22px; margin:0 0 4px;
+  }
+  .verdict strong{color:#69db7c}
+  .verdict .big{font-size:18px}
+
+  /* charts */
+  .chart-box{position:relative}
+  svg.chart{width:100%; height:auto; display:block}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin:12px 0 0}
+  .legend .item{display:flex; align-items:center; gap:7px; font-size:13px; cursor:pointer; user-select:none; opacity:1; transition:opacity .15s}
+  .legend .item.off{opacity:.35}
+  .legend .swatch{width:14px; height:14px; border-radius:4px}
+  .tooltip{
+    position:absolute; pointer-events:none; background:#0b0d11ee; border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-size:12.5px; min-width:210px; z-index:5;
+    box-shadow:0 8px 24px #0008; transform:translate(-50%,-100%); display:none;
+  }
+  .tooltip .tt-h{color:var(--muted); margin-bottom:6px; font-weight:600}
+  .tooltip .tt-row{display:flex; justify-content:space-between; gap:14px; padding:1px 0}
+  .tooltip .tt-row .nm{display:flex; align-items:center; gap:6px}
+  .tooltip .tt-row .nm i{width:9px; height:9px; border-radius:50%; display:inline-block}
+  .tooltip .tt-row b{font-variant-numeric:tabular-nums}
+
+  /* tables */
+  table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:6px}
+  th,td{padding:9px 10px; text-align:right; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px}
+  tbody tr:hover{background:#ffffff06}
+  td .tag{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:middle}
+  .cheapest{color:#69db7c; font-weight:700}
+  .badge{font-size:11px; padding:2px 7px; border-radius:20px; background:#1f3a26; color:#69db7c; margin-left:6px}
+
+  /* pros cons */
+  .pc-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  .pc{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:18px}
+  .pc h4{margin:0 0 12px; font-size:16px; display:flex; align-items:center; gap:8px}
+  .pc ul{margin:6px 0 14px; padding-left:0; list-style:none}
+  .pc li{padding:4px 0 4px 24px; position:relative; font-size:13.5px}
+  .pc li.p::before{content:"✚"; position:absolute; left:0; color:var(--good); font-weight:700}
+  .pc li.c::before{content:"✕"; position:absolute; left:0; color:var(--bad); font-weight:700}
+  .pc .cat{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; margin:10px 0 2px}
+
+  .note{background:#1a1407; border:1px solid #4d3a12; border-radius:10px; padding:14px 16px; font-size:13px; color:#e8d5a8}
+  .src{font-size:12.5px; color:var(--muted)}
+  .src a{color:var(--accent)}
+  details summary{cursor:pointer; color:var(--accent); font-weight:600}
+  .kpi-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:8px}
+  .kpi{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px}
+  .kpi .v{font-size:22px; font-weight:700}
+  .kpi .k{color:var(--muted); font-size:12px}
+  @media(max-width:760px){ .pc-grid,.cols-2{grid-template-columns:1fr} header.hero h1{font-size:23px} }
+  .anchor{height:0}
+
+  /* ===== Export PDF : thème CLAIR à l'impression (écran reste sombre) ===== */
+  @media print{
+    @page{ margin:12mm; }
+    *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    /* bascule de la palette via les variables CSS */
+    :root{
+      --bg:#ffffff; --panel:#ffffff; --panel2:#f5f7fa; --line:#d5dbe2;
+      --txt:#1a1d23; --muted:#586172; --accent:#1565c0;
+    }
+    html,body{ background:#ffffff !important; }
+    body{ color:#1a1d23 !important; padding:0 !important; font-size:12px; }
+    .no-print{ display:none !important; }
+    header.hero{ padding:0 0 6px; }
+    .wrap{ max-width:none; padding:0; }
+    .grid{ gap:10px; }
+    section.card{ border:1px solid #e1e6ec; box-shadow:none; }
+    /* encarts colorés repassés en clair lisible */
+    .verdict{ background:#eef7f1 !important; border-color:#a8d8b9 !important; }
+    .verdict strong{ color:#1b7a3d !important; }
+    .note{ background:#fff8e6 !important; border-color:#e7d08a !important; color:#5c4a17 !important; }
+    .cheapest{ color:#1b7a3d !important; }
+    .src a, details summary{ color:#1565c0 !important; }
+    /* graphiques SVG : textes foncés + grille claire + pastilles à fond blanc
+       (les couleurs des courbes et des barres, elles, sont conservées) */
+    #chart1 text, #chart2 text{ fill:#2b2f36 !important; }
+    #chart1 line, #chart2 line{ stroke:#cdd4dc !important; }
+    #chart1 circle{ fill:#ffffff !important; }
+    /* éviter les coupures au milieu d'un élément visuel */
+    .chart-box, table, .pc, .kpi, .verdict, fieldset{ break-inside:avoid; }
+    svg.chart{ break-inside:avoid; }
+    /* déplier le contenu des <details> pour qu'il figure dans le PDF */
+    details > *{ display:revert !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <h1 style="margin:0">🔌 Recharge collective de véhicules électriques en copropriété</h1>
+    <button class="btn primary no-print" id="exportPdf" style="white-space:nowrap;margin-top:4px">⤓ Exporter en PDF</button>
+  </div>
+  <p><strong>ZePlug</strong> &nbsp;vs&nbsp; <strong>Enedis « réseau électrique auto » (préfinancement + compteur individuel)</strong></p>
+  <p>Étude comparative du <strong>coût total de possession</strong> pour un copropriétaire, sur la durée. Tous les paramètres ci-dessous sont modifiables : ajustez-les avec les chiffres de vos devis réels pour obtenir une projection sur-mesure. Valeurs par défaut : tarifs publics constatés en juin 2026.</p>
+</header>
+
+<div class="wrap grid">
+
+  <!-- ============ CONFIG ============ -->
+  <section class="card">
+    <h2>⚙️ Paramètres</h2>
+    <p class="sub">Modifiez n'importe quelle valeur : les graphiques et le verdict se recalculent instantanément.</p>
+
+    <h3>Hypothèses générales</h3>
+    <div class="cfg-grid">
+      <div class="field">
+        <label for="conso">Consommation mensuelle de recharge <span class="rangeval" id="conso_v"></span></label>
+        <input type="range" id="conso" min="20" max="800" step="10" value="200">
+        <span class="hint">kWh/mois. ~200 kWh ≈ 1 200 km/mois (≈ 16 kWh/100 km).</span>
+      </div>
+      <div class="field">
+        <label for="horizon">Horizon d'analyse <span class="rangeval" id="horizon_v"></span></label>
+        <input type="range" id="horizon" min="12" max="240" step="6" value="120">
+        <span class="hint">Durée de détention en mois. La convention Enedis court sur 20 ans.</span>
+      </div>
+      <div class="field">
+        <label for="partHC">Part rechargée en heures creuses <span class="rangeval" id="partHC_v"></span></label>
+        <input type="range" id="partHC" min="0" max="100" step="5" value="80">
+        <span class="hint">% d'énergie chargée la nuit / heures creuses (recharge programmée).</span>
+      </div>
+      <div class="field">
+        <label for="veff">Consommation du véhicule (kWh/100 km)</label>
+        <input type="number" id="veff" value="16" step="0.5">
+        <span class="hint">Sert à convertir la puissance en autonomie récupérée.</span>
+      </div>
+      <div class="field">
+        <label for="vbat">Capacité de la batterie (kWh)</label>
+        <input type="number" id="vbat" value="60" step="1">
+        <span class="hint">Pour estimer le temps d'une recharge 20 → 80 %.</span>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">Solution Enedis — coûts d'installation communs</h3>
+    <div class="cfg-grid">
+      <div class="field"><label for="en_pref">Contribution individuelle préfinancement €</label><input type="number" id="en_pref" value="500"><span class="hint">Montant brut. Plafond 2026 : 456 € à 2 267 € TTC selon puissance/coût travaux.</span></div>
+      <div class="field"><label for="en_cat">Borne + pose — prix catalogue €</label><input type="number" id="en_cat" value="1900"><span class="hint">Vous achetez votre borne et la faites poser.</span></div>
+      <div class="field"><label for="en_aid">Aides à déduire (ADVENIR, etc.) €</label><input type="number" id="en_aid" value="950"><span class="hint">ADVENIR : 50 % du coût HT, plafonné à 1 000 € (barème depuis le 1/4/2026). Reste à charge borne : <b id="en_net"></b></span></div>
+    </div>
+
+    <div class="toolbar" style="margin-top:24px">
+      <button class="btn" id="toggleAdvanced" aria-expanded="false">⚙️ Configuration des coûts avancée ▸</button>
+      <span class="src">Tarifs détaillés ZePlug / EDF / autres fournisseurs — masqués par défaut (valeurs par défaut déjà renseignées).</span>
+    </div>
+
+    <div id="advanced" style="display:none">
+    <h3 style="margin-top:10px">Détail des formules ZePlug</h3>
+    <div class="cfg-grid" style="margin-top:14px">
+      <div class="field"><label for="zp_remise">Remise de bienvenue ZePlug €/mois</label><input type="number" id="zp_remise" value="10" step="0.5"><span class="hint">« Ze Passe à l'Électrique » : −10 €/mois pour tout nouveau client.</span></div>
+      <div class="field"><label for="zp_remmois">Durée de la remise (mois)</label><input type="number" id="zp_remmois" value="6"><span class="hint">Appliquée aux 3 formules ZePlug.</span></div>
+    </div>
+    <p class="sub" style="margin:14px 0 6px">Abonnements ZePlug réels par puissance : 14,90 € (3,7 kW) · 16,90 € (7,4 kW) · 26,90 € (11 kW). Prix du kWh à confirmer selon votre convention.</p>
+    <div class="cfg-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+      <fieldset>
+        <legend><input type="checkbox" id="on_zp1" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--zp1)"></span>ZePlug — Formule 1</legend>
+        <div class="cols-2">
+          <div class="field" style="grid-column:1/-1"><label for="zp1_name">Nom</label><input type="text" id="zp1_name" value="ZePlug 3,7 kW" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px"></div>
+          <div class="field"><label for="zp1_cat">Borne — catalogue €</label><input type="number" id="zp1_cat" value="2199"></div>
+          <div class="field"><label for="zp1_aid">Aides à déduire €</label><input type="number" id="zp1_aid" value="1600"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp1_net"></b></span></div>
+          <div class="field"><label for="zp1_abo">Abonnement €/mois</label><input type="number" id="zp1_abo" value="14.90" step="0.1"></div>
+          <div class="field"></div>
+          <div class="field"><label for="zp1_hc">kWh creuses €</label><input type="number" id="zp1_hc" value="0.17" step="0.001"></div>
+          <div class="field"><label for="zp1_hp">kWh pleines €</label><input type="number" id="zp1_hp" value="0.28" step="0.001"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><input type="checkbox" id="on_zp2" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--zp2)"></span>ZePlug — Formule 2</legend>
+        <div class="cols-2">
+          <div class="field" style="grid-column:1/-1"><label for="zp2_name">Nom</label><input type="text" id="zp2_name" value="ZePlug 7,4 kW" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px"></div>
+          <div class="field"><label for="zp2_cat">Borne — catalogue €</label><input type="number" id="zp2_cat" value="2349"></div>
+          <div class="field"><label for="zp2_aid">Aides à déduire €</label><input type="number" id="zp2_aid" value="1600"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp2_net"></b></span></div>
+          <div class="field"><label for="zp2_abo">Abonnement €/mois</label><input type="number" id="zp2_abo" value="16.90" step="0.1"></div>
+          <div class="field"></div>
+          <div class="field"><label for="zp2_hc">kWh creuses €</label><input type="number" id="zp2_hc" value="0.17" step="0.001"></div>
+          <div class="field"><label for="zp2_hp">kWh pleines €</label><input type="number" id="zp2_hp" value="0.28" step="0.001"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><input type="checkbox" id="on_zp3" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--zp3)"></span>ZePlug — Formule 3</legend>
+        <div class="cols-2">
+          <div class="field" style="grid-column:1/-1"><label for="zp3_name">Nom</label><input type="text" id="zp3_name" value="ZePlug 11 kW" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px"></div>
+          <div class="field"><label for="zp3_cat">Borne — catalogue €</label><input type="number" id="zp3_cat" value="2459"></div>
+          <div class="field"><label for="zp3_aid">Aides à déduire €</label><input type="number" id="zp3_aid" value="0"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp3_net"></b> <em>(11 kW non éligible ADVENIR)</em></span></div>
+          <div class="field"><label for="zp3_abo">Abonnement €/mois</label><input type="number" id="zp3_abo" value="26.90" step="0.1"></div>
+          <div class="field"></div>
+          <div class="field"><label for="zp3_hc">kWh creuses €</label><input type="number" id="zp3_hc" value="0.17" step="0.001"></div>
+          <div class="field"><label for="zp3_hp">kWh pleines €</label><input type="number" id="zp3_hp" value="0.28" step="0.001"></div>
+        </div>
+      </fieldset>
+    </div>
+
+    <h3 style="margin-top:22px">Détail des fournisseurs (solution Enedis)</h3>
+    <div class="cols-2" style="margin-top:14px">
+      <fieldset>
+        <legend><input type="checkbox" id="on_ehc" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--ehc)"></span>Enedis + EDF Heures Pleines / Creuses</legend>
+        <div class="cfg-grid">
+          <div class="field"><label for="ehc_abo">Abonnement compteur €/mois</label><input type="number" id="ehc_abo" value="15.65" step="0.01"></div>
+          <div class="field"><label for="ehc_hc">Prix kWh creuses €</label><input type="number" id="ehc_hc" value="0.1579" step="0.0001"></div>
+          <div class="field"><label for="ehc_hp">Prix kWh pleines €</label><input type="number" id="ehc_hp" value="0.2065" step="0.0001"></div>
+        </div>
+      </fieldset>
+    </div>
+
+    <fieldset style="margin-top:18px">
+      <legend><input type="checkbox" id="on_et" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--et)"></span>Enedis + EDF Tempo</legend>
+      <div class="cfg-grid">
+        <div class="field"><label for="t_abo">Abonnement compteur €/mois</label><input type="number" id="t_abo" value="15.59" step="0.01"></div>
+        <div class="field"><label for="t_bl_hc">Bleu — creuses €/kWh</label><input type="number" id="t_bl_hc" value="0.1325" step="0.0001"></div>
+        <div class="field"><label for="t_bl_hp">Bleu — pleines €/kWh</label><input type="number" id="t_bl_hp" value="0.1612" step="0.0001"></div>
+        <div class="field"><label for="t_bc_hc">Blanc — creuses €/kWh</label><input type="number" id="t_bc_hc" value="0.1499" step="0.0001"></div>
+        <div class="field"><label for="t_bc_hp">Blanc — pleines €/kWh</label><input type="number" id="t_bc_hp" value="0.1871" step="0.0001"></div>
+        <div class="field"><label for="t_rg_hc">Rouge — creuses €/kWh</label><input type="number" id="t_rg_hc" value="0.1575" step="0.0001"></div>
+        <div class="field"><label for="t_rg_hp">Rouge — pleines €/kWh</label><input type="number" id="t_rg_hp" value="0.7060" step="0.0001"></div>
+        <div class="field"><label for="t_nbl">Nb jours bleus / an</label><input type="number" id="t_nbl" value="300"></div>
+        <div class="field"><label for="t_nbc">Nb jours blancs / an</label><input type="number" id="t_nbc" value="43"></div>
+        <div class="field"><label for="t_nrg">Nb jours rouges / an</label><input type="number" id="t_nrg" value="22"></div>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:8px"><input type="checkbox" id="t_avoid" checked style="width:auto;flex:none"> Ne pas recharger en heures pleines les jours rouges (recommandé)</label>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:8px"><input type="checkbox" id="t_flex" style="width:auto;flex:none"> Recharge flexible : je choisis la répartition de ma recharge par couleur de jour</label>
+        <span class="hint">Si vous rechargez rarement, vous pouvez viser surtout les jours bleus (et éviter blancs/rouges). Décoché = pondération par le calendrier réel des jours.</span>
+      </div>
+      <div class="cfg-grid" id="t_flexrow" style="margin-top:8px">
+        <div class="field"><label for="t_pbl">% recharge — jours bleus</label><input type="number" id="t_pbl" value="100" min="0"></div>
+        <div class="field"><label for="t_pbc">% recharge — jours blancs</label><input type="number" id="t_pbc" value="0" min="0"></div>
+        <div class="field"><label for="t_prg">% recharge — jours rouges</label><input type="number" id="t_prg" value="0" min="0"></div>
+      </div>
+      <p class="src" style="margin:10px 0 0"><span id="t_flexhint"></span> Prix Tempo effectif calculé : <b id="tempo_eff" style="color:var(--et)"></b> €/kWh — moyenne du kWh par couleur (chaque couleur appliquant la part en heures creuses, les jours rouges forcés en HC si l'option ci-dessus est cochée), pondérée selon la base indiquée.</p>
+    </fieldset>
+
+    <h3 style="margin-top:22px">Autres fournisseurs (au choix)</h3>
+    <p class="sub">Le compteur individuel vous laisse libre du fournisseur. Voici d'autres offres intéressantes pour la recharge VE. Activez/désactivez chaque offre via la case de son titre.</p>
+    <div class="cfg-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+      <fieldset>
+        <legend><input type="checkbox" id="on_tsc" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--tsc)"></span>TotalEnergies Charge'Heures</legend>
+        <div class="cols-2">
+          <div class="field"><label for="tsc_abo">Abonnement €/mois</label><input type="number" id="tsc_abo" value="15.65" step="0.01"></div>
+          <div class="field"></div>
+          <div class="field"><label for="tsc_sc">kWh super creuses €</label><input type="number" id="tsc_sc" value="0.1337" step="0.0001"></div>
+          <div class="field"><label for="tsc_hp">kWh pleines €</label><input type="number" id="tsc_hp" value="0.2305" step="0.0001"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Offre dédiée VE : plage super creuses 2 h–6 h. La « part en heures creuses » globale est appliquée au tarif super creuses.</span></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><input type="checkbox" id="on_dyn" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--dyn)"></span>Tarif dynamique / VE piloté (type Octopus)</legend>
+        <div class="cols-2">
+          <div class="field"><label for="dyn_abo">Abonnement €/mois</label><input type="number" id="dyn_abo" value="15.65" step="0.01"></div>
+          <div class="field"><label for="dyn_kwh">kWh effectif (recharge pilotée) €</label><input type="number" id="dyn_kwh" value="0.12" step="0.0001"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Représente <strong>Octopus Go</strong> (HC nocturnes ~41 % sous les HP), l'option réaliste en copropriété. ⚠️ <em>Intelligent Octopus</em> (qui descendrait ~0,08 €) est réservé aux <strong>maisons individuelles</strong> : non éligible sur un compteur VE de copro. Prix variable, à ajuster.</span></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><input type="checkbox" id="on_cust" style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--cust)"></span>Fournisseur personnalisé</legend>
+        <div class="cols-2">
+          <div class="field" style="grid-column:1/-1"><label for="cust_name">Nom</label><input type="text" id="cust_name" value="Mon fournisseur" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px"></div>
+          <div class="field"><label for="cust_abo">Abonnement €/mois</label><input type="number" id="cust_abo" value="15.65" step="0.01"></div>
+          <div class="field"></div>
+          <div class="field"><label for="cust_hc">kWh creuses €</label><input type="number" id="cust_hc" value="0.1600" step="0.0001"></div>
+          <div class="field"><label for="cust_hp">kWh pleines €</label><input type="number" id="cust_hp" value="0.2200" step="0.0001"></div>
+        </div>
+      </fieldset>
+    </div>
+    </div><!-- /#advanced -->
+
+    <div class="toolbar">
+      <button class="btn primary" id="reset">↺ Réinitialiser les valeurs par défaut</button>
+    </div>
+  </section>
+
+  <!-- ============ VERDICT ============ -->
+  <section class="verdict" id="verdict"></section>
+
+  <!-- ============ KPIs ============ -->
+  <section class="card">
+    <h2>📊 Vue d'ensemble à votre horizon</h2>
+    <p class="sub">Coût total cumulé (installation + abonnements + énergie) à l'horizon choisi.</p>
+    <div class="kpi-row" id="kpis"></div>
+  </section>
+
+  <!-- ============ CHART 1 : cumulative ============ -->
+  <section class="card">
+    <h2>📈 Coût total cumulé au fil des mois</h2>
+    <p class="sub">Chaque courbe part du coût d'installation (mois 0) puis augmente du coût mensuel. Le point où deux courbes se croisent est le <strong>seuil de rentabilité</strong>. Survolez pour lire les valeurs ; cliquez une légende pour masquer une courbe.</p>
+    <div class="toolbar" style="margin:0 0 8px">
+      <span class="src">🔍 <strong>Zoom</strong> : glissez un rectangle sur la zone à agrandir · double-clic pour réinitialiser.</span>
+      <button class="btn" id="zoomReset" style="display:none;margin-left:auto">⤢ Réinitialiser le zoom</button>
+    </div>
+    <div class="chart-box">
+      <svg class="chart" id="chart1" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tooltip" id="tt1"></div>
+    </div>
+    <div class="legend" id="legend1"></div>
+  </section>
+
+  <!-- ============ CHART 2 : monthly ============ -->
+  <section class="card">
+    <h2>📉 Coût mensuel récurrent</h2>
+    <p class="sub">Abonnement + énergie consommée chaque mois (hors installation). C'est ce que vous paierez « à vie ».</p>
+    <div class="chart-box">
+      <svg class="chart" id="chart2" viewBox="0 0 1000 360" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+  </section>
+
+  <!-- ============ TABLE ============ -->
+  <section class="card">
+    <h2>🧮 Tableau récapitulatif</h2>
+    <p class="sub">Coût mensuel, et coût total cumulé à différentes échéances. La valeur la plus basse de chaque colonne est <span class="cheapest">surlignée</span>.</p>
+    <div style="overflow-x:auto">
+      <table id="table">
+        <thead>
+          <tr>
+            <th>Solution</th><th>Installation</th><th>€/kWh effectif</th><th>Coût / mois</th>
+            <th>1 an</th><th>3 ans</th><th>5 ans</th><th>10 ans</th><th>Horizon</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 style="margin-top:22px">Seuils de rentabilité (mois de croisement)</h3>
+    <p class="sub">À partir de quand chaque solution Enedis devient moins chère que la formule ZePlug de référence (Formule 1).</p>
+    <div id="breakeven" class="src"></div>
+  </section>
+
+  <!-- ============ VITESSE DE RECHARGE ============ -->
+  <section class="card">
+    <h2>🔌 Vitesse de recharge & confort d'usage</h2>
+    <p class="sub">Le coût ne fait pas tout : la puissance de la borne détermine le temps de recharge. <strong>Avec ZePlug, la vitesse est liée à la formule (donc au prix)</strong> ; avec Enedis, vous choisissez librement la puissance de votre borne (jusqu'à 22 kW selon votre installation).</p>
+    <div style="overflow-x:auto">
+      <table id="speedtable">
+        <thead>
+          <tr>
+            <th>Puissance</th><th>Disponible via</th><th>Autonomie récupérée</th>
+            <th>1 h de charge</th><th>Recharge 20→80 %</th><th>8 h (nuit en HC)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note" id="speednote" style="margin-top:16px"></div>
+  </section>
+
+  <!-- ============ PROS / CONS ============ -->
+  <section class="card">
+    <h2>⚖️ Avantages & inconvénients</h2>
+    <div class="pc-grid">
+      <div class="pc">
+        <h4><span style="color:var(--zp1)">●</span> ZePlug (opérateur clés en main)</h4>
+        <div class="cat">Points forts</div>
+        <ul>
+          <li class="p"><strong>Zéro coût pour la copropriété</strong> : ZePlug finance la colonne montante et le compteur Enedis dédié de l'immeuble.</li>
+          <li class="p"><strong>Investissement initial faible</strong> pour le résident : seule la borne est à payer (parfois étalée).</li>
+          <li class="p"><strong>Tout compris</strong> : installation, maintenance, dépannage, supervision, assurance et électricité verte dans l'abonnement.</li>
+          <li class="p"><strong>Aucune démarche</strong> : pas de contrat Enedis ni de fournisseur à gérer, pas de second compteur chez vous.</li>
+          <li class="p"><strong>Accès facilité</strong> : badge, application, accès à des réseaux de bornes publiques.</li>
+          <li class="p">Décision en AG <strong>simplifiée</strong> (un seul interlocuteur, convention type).</li>
+        </ul>
+        <div class="cat">Points faibles</div>
+        <ul>
+          <li class="c"><strong>Prix du kWh plus élevé</strong> que le marché (marge de l'opérateur) : ~0,17 €/kWh creuses, ~0,28 €/kWh pleines.</li>
+          <li class="c"><strong>Abonnement mensuel permanent</strong> tant que vous utilisez la borne.</li>
+          <li class="c"><strong>Dépendance à un seul prestataire</strong> : pas de mise en concurrence des fournisseurs, tarifs subis.</li>
+          <li class="c"><strong>Pas d'optimisation Tempo</strong> / heures creuses fines : vous ne profitez pas des tarifs les plus bas du marché.</li>
+          <li class="c"><strong>Vitesse liée à la formule</strong> : la moins chère (3,7 kW) est la plus lente ; charger plus vite (7,4/11 kW) coûte un abonnement plus élevé.</li>
+          <li class="c">Convention longue durée ; conditions de sortie / revente à vérifier.</li>
+        </ul>
+      </div>
+      <div class="pc">
+        <h4><span style="color:var(--et)">●</span> Enedis « réseau électrique auto » (préfinancement)</h4>
+        <div class="cat">Points forts</div>
+        <ul>
+          <li class="p"><strong>Liberté totale du fournisseur</strong> : vous choisissez EDF, Tempo, ou tout autre offre — et pouvez en changer.</li>
+          <li class="p"><strong>Coût du kWh le plus bas</strong> : avec Tempo + recharge nocturne, ~0,14 €/kWh, soit 2× moins cher qu'en heures pleines ZePlug.</li>
+          <li class="p"><strong>Compteur Linky individuel</strong> : vous ne payez que votre conso, facturation transparente et directe.</li>
+          <li class="p"><strong>Vous êtes propriétaire de votre borne</strong> (valorisable, choix du modèle/puissance).</li>
+          <li class="p"><strong>Puissance libre</strong> : 7,4 / 11 / 22 kW selon votre borne, sans surcoût sur l'énergie — recharge plus rapide possible.</li>
+          <li class="p"><strong>Préfinancement Enedis</strong> : l'infrastructure collective est avancée puis remboursée par les seuls utilisateurs.</li>
+          <li class="p">Infrastructure <strong>réseau public</strong> (RPD), pérenne, convention cadre 20 ans.</li>
+        </ul>
+        <div class="cat">Points faibles</div>
+        <ul>
+          <li class="c"><strong>Investissement initial plus lourd</strong> : contribution préfinancement + achat borne + pose.</li>
+          <li class="c"><strong>Second abonnement électrique</strong> (compteur dédié au véhicule) à payer chaque mois.</li>
+          <li class="c"><strong>Maintenance à votre charge</strong> : pas de dépannage inclus, garantie constructeur seulement.</li>
+          <li class="c"><strong>Démarches plus nombreuses</strong> : raccordement, mise en service, choix et gestion du contrat.</li>
+          <li class="c">Rentabilité atteinte seulement <strong>après plusieurs années</strong> (cf. seuils de croisement).</li>
+          <li class="c">Optimisation Tempo = <strong>contrainte</strong> : éviter de charger en heures pleines des jours rouges.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:18px">
+      <strong>💡 Synthèse économique.</strong> ZePlug = <em>faible coût d'entrée, coût d'usage élevé</em>. Enedis = <em>coût d'entrée élevé, coût d'usage faible</em>. Il existe donc un <strong>seuil de rentabilité</strong> : plus vous roulez (forte conso) et plus vous gardez la solution longtemps, plus Enedis devient avantageux. Inversement, pour un faible kilométrage ou une détention courte, ZePlug peut rester le moins cher. Les graphiques ci-dessus situent précisément ce point pour <em>votre</em> situation.
+    </div>
+  </section>
+
+  <!-- ============ HYPOTHESES ============ -->
+  <section class="card">
+    <h2>📌 Hypothèses, méthode & sources</h2>
+    <details open>
+      <summary>Méthode de calcul</summary>
+      <div class="src" style="margin-top:10px">
+        <p><strong>Coût cumulé(mois m)</strong> = coût d'installation (one-shot) + Σ des coûts mensuels. Le coût mensuel = abonnement + conso mensuelle × prix kWh effectif. Pour ZePlug, l'abonnement est réduit de la remise de bienvenue (−10 €/mois par défaut) pendant les premiers mois, d'où la légère cassure de pente en début de courbe.</p>
+        <p><strong>Prix kWh effectif</strong> (offres avec HP/HC) = part_HC × prix_creuses + (1 − part_HC) × prix_pleines.</p>
+        <p><strong>Prix kWh effectif Tempo</strong> = moyenne pondérée par le nombre de jours bleus/blancs/rouges, chaque couleur appliquant le mix HP/HC. Si l'option « éviter les jours rouges en HP » est cochée, les jours rouges sont chargés à 100 % en heures creuses.</p>
+        <p><em>Hypothèses simplificatrices :</em> tarifs supposés constants (pas d'inflation ni de revalorisation), recharge intégrale à domicile, pas d'actualisation financière, coûts d'installation considérés comptant (le préfinancement peut en pratique être étalé). Ce modèle compare des <em>ordres de grandeur</em> ; remplacez les valeurs par celles de vos devis pour une décision ferme.</p>
+      </div>
+    </details>
+    <details style="margin-top:12px">
+      <summary>Valeurs par défaut (juin 2026) & sources</summary>
+      <div class="src" style="margin-top:10px">
+        <ul>
+          <li><strong>ZePlug</strong> (page Immeubles & résidentiels, avril 2026) : bornes <em>après aides</em> — 3,7 kW <strong>599 €</strong> (catalogue 2 199 €), 7,4 kW <strong>749 €</strong> (2 349 €), 11 kW <strong>2 459 €</strong> (triphasé, non éligible ADVENIR). Aides = prime ADVENIR <strong>50 % des travaux plafonnée à 1 000 €</strong> (le plafond s'applique ici) + remise bienvenue 350 € + remise supplémentaire 250 € = <strong>1 600 €</strong> au total pour les 3,7/7,4 kW. Abonnement tout compris : <strong>14,90 €/mois (3,7 kW), 16,90 €/mois (7,4 kW), 26,90 €/mois (11 kW)</strong>, avec <strong>remise « Ze Passe à l'Électrique » de −10 €/mois les 6 premiers mois</strong>. kWh ~0,17 € creuses / ~0,28 € pleines (conventions 5 ans, à confirmer selon votre convention). ZePlug finance le compteur Enedis dédié de l'immeuble.</li>
+          <li><strong>Enedis préfinancement</strong> : contribution individuelle 2026 entre 456 € et 2 267 € TTC selon puissance (9/12/36 kVA) et coût des travaux ; convention cadre de 20 ans ; remboursée uniquement par les utilisateurs.</li>
+          <li><strong>Prime ADVENIR — point de recharge individuel en copropriété</strong> : depuis le 1ᵉʳ avril 2026, <strong>50 % du coût HT plafonné à 1 000 €</strong> (contre 600 € auparavant). S'applique aux dossiers votés en AG à partir du 1/4/2026. Pour une borne + pose à ~1 900 €, l'aide atteint ~950 € (sous le plafond).</li>
+          <li><strong>EDF Heures Pleines/Creuses</strong> (févr. 2026) : 0,2065 € HP / 0,1579 € HC ; abonnement 6 kVA ~15,65 €/mois.</li>
+          <li><strong>EDF Tempo</strong> (juin 2026) : Bleu 0,1612 HP / 0,1325 HC ; Blanc 0,1871 / 0,1499 ; Rouge 0,7060 / 0,1575 ; 300 jours bleus, 43 blancs, 22 rouges ; abonnement ~15,59 €/mois.</li>
+          <li><strong>TotalEnergies Charge'Heures</strong> (offre VE, juin 2026) : HP 0,2305 € · HC 0,1579 € · <strong>super creuses 2 h–6 h 0,1337 €</strong> ; abonnement 6 kVA ~15,65 €/mois.</li>
+          <li><strong>Tarif dynamique (Octopus)</strong> : le scénario représente <em>Octopus Go</em> (HC nocturnes ~41 % sous les HP), seule option Octopus pertinente en copropriété ; le €/kWh effectif par défaut (0,12 €) est une <strong>estimation à ajuster</strong>. <em>Intelligent Octopus</em> (recharge pilotée, qui pourrait descendre ~0,08 €/kWh) est <strong>réservé aux maisons individuelles</strong> et donc <strong>non éligible</strong> sur un compteur VE de copropriété ; à vérifier aussi qu'Octopus accepte un point de livraison secondaire dédié.</li>
+        </ul>
+        <p>Sources : <a href="https://www.zeplug.com/news/abonnement-borne-de-recharge" target="_blank">ZePlug</a>,
+        <a href="https://www.enedis.fr/reseau-electrique-auto-prefinancement" target="_blank">Enedis – réseau électrique auto</a>,
+        <a href="https://www.enedis.fr/conditions-prefinancement-infrastructure-recharge" target="_blank">Enedis – conditions préfinancement</a>,
+        <a href="https://www.fournisseurs-electricite.com/fournisseurs/edf/tarifs/tempo/prix" target="_blank">Tarifs EDF Tempo</a>,
+        <a href="https://www.fournisseurs-electricite.com/fournisseurs/edf/tarifs/base" target="_blank">Tarif EDF Base</a>.
+        Tarifs susceptibles d'évoluer — à vérifier au moment du vote en AG.</p>
+      </div>
+    </details>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const eur0 = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const eur2 = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+const num  = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+
+const DEFAULTS = {};
+const INPUTS = ['conso','horizon','partHC','veff','vbat','zp_remise','zp_remmois',
+  'zp1_name','zp1_cat','zp1_aid','zp1_abo','zp1_hc','zp1_hp',
+  'zp2_name','zp2_cat','zp2_aid','zp2_abo','zp2_hc','zp2_hp',
+  'zp3_name','zp3_cat','zp3_aid','zp3_abo','zp3_hc','zp3_hp',
+  'en_pref','en_cat','en_aid',
+  'ehc_abo','ehc_hc','ehc_hp','t_abo','t_bl_hc','t_bl_hp','t_bc_hc','t_bc_hp',
+  't_rg_hc','t_rg_hp','t_nbl','t_nbc','t_nrg','t_flex','t_pbl','t_pbc','t_prg',
+  'tsc_abo','tsc_sc','tsc_hp','dyn_abo','dyn_kwh',
+  'cust_name','cust_abo','cust_hc','cust_hp'];
+INPUTS.forEach(id=>{const el=$(id); DEFAULTS[id]= el.type==='checkbox'?el.checked:el.value;});
+DEFAULTS['t_avoid']=$('t_avoid').checked;
+// cases d'activation de chaque scénario (cust décoché par défaut)
+const ENABLERS=['on_zp1','on_zp2','on_zp3','on_ehc','on_et','on_tsc','on_dyn','on_cust'];
+ENABLERS.forEach(id=>{DEFAULTS[id]=$(id).checked;});
+
+const COLORS = {zp1:'#fd7e14',zp2:'#fab005',zp3:'#e64980',eb:'#1971c2',ehc:'#4263eb',et:'#37b24d',
+  tsc:'#9775fa',ohm:'#66a80f',dyn:'#15aabf',cust:'#adb5bd'};
+const hidden = {}; // legend toggle state
+
+function v(id){return parseFloat($(id).value)||0;}
+
+function tempoEff(partHC){
+  const avoid = $('t_avoid').checked;
+  // base de pondération : répartition personnalisée de la recharge (flex) ou calendrier des jours
+  const flex = $('t_flex').checked;
+  const wbl = flex? v('t_pbl') : v('t_nbl');
+  const wbc = flex? v('t_pbc') : v('t_nbc');
+  const wrg = flex? v('t_prg') : v('t_nrg');
+  const tot = wbl+wbc+wrg || 1;
+  const price = (hc,hp,forceHC)=> forceHC ? hc : (partHC*hc+(1-partHC)*hp);
+  const eff = ( wbl*price(v('t_bl_hc'),v('t_bl_hp'),false)
+              + wbc*price(v('t_bc_hc'),v('t_bc_hp'),false)
+              + wrg*price(v('t_rg_hc'),v('t_rg_hp'),avoid) )/tot;
+  return eff;
+}
+
+function buildScenarios(){
+  const conso = v('conso');
+  const partHC = v('partHC')/100;
+  const mix = (hc,hp)=> partHC*hc + (1-partHC)*hp;
+  const net = (cat,aid)=> Math.max(0, v(cat)-v(aid));
+  const zp1Net = net('zp1_cat','zp1_aid');
+  const zp2Net = net('zp2_cat','zp2_aid');
+  const zp3Net = net('zp3_cat','zp3_aid');
+  const enBorneNet = net('en_cat','en_aid');
+  const enInstall = v('en_pref')+enBorneNet;
+  const zpRem = v('zp_remise');           // remise €/mois sur l'abonnement ZePlug
+  const zpRemMois = v('zp_remmois');       // durée de la remise (mois)
+  // affichage des restes à charge
+  $('zp1_net').textContent = eur0.format(zp1Net);
+  $('zp2_net').textContent = eur0.format(zp2Net);
+  $('zp3_net').textContent = eur0.format(zp3Net);
+  $('en_net').textContent = eur0.format(enBorneNet);
+  const teff = tempoEff(partHC);
+  $('tempo_eff').textContent = teff.toFixed(3);
+  return [
+    {key:'zp1', name:$('zp1_name').value||'ZePlug 1', color:COLORS.zp1, install:zp1Net,
+     abo:v('zp1_abo'), kwh:mix(v('zp1_hc'),v('zp1_hp')), rem:zpRem, remMois:zpRemMois},
+    {key:'zp2', name:$('zp2_name').value||'ZePlug 2', color:COLORS.zp2, install:zp2Net,
+     abo:v('zp2_abo'), kwh:mix(v('zp2_hc'),v('zp2_hp')), rem:zpRem, remMois:zpRemMois},
+    {key:'zp3', name:$('zp3_name').value||'ZePlug 3', color:COLORS.zp3, install:zp3Net,
+     abo:v('zp3_abo'), kwh:mix(v('zp3_hc'),v('zp3_hp')), rem:zpRem, remMois:zpRemMois},
+    {key:'ehc', name:'Enedis + EDF HP/HC', color:COLORS.ehc, install:enInstall,
+     abo:v('ehc_abo'), kwh:mix(v('ehc_hc'),v('ehc_hp')), rem:0, remMois:0},
+    {key:'et', name:'Enedis + EDF Tempo', color:COLORS.et, install:enInstall,
+     abo:v('t_abo'), kwh:teff, rem:0, remMois:0},
+    {key:'tsc', name:'Enedis + TotalEnergies Charge’Heures', color:COLORS.tsc, install:enInstall,
+     abo:v('tsc_abo'), kwh:mix(v('tsc_sc'),v('tsc_hp')), rem:0, remMois:0},
+    {key:'dyn', name:'Enedis + tarif dynamique (Octopus)', color:COLORS.dyn, install:enInstall,
+     abo:v('dyn_abo'), kwh:v('dyn_kwh'), rem:0, remMois:0},
+    {key:'cust', name:'Enedis + '+($('cust_name').value||'fournisseur perso'), color:COLORS.cust, install:enInstall,
+     abo:v('cust_abo'), kwh:mix(v('cust_hc'),v('cust_hp')), rem:0, remMois:0},
+  ].filter(s=>{ const cb=$('on_'+s.key); return !cb || cb.checked; })   // scénarios activés uniquement
+   .map(s=>{
+    s.monthly = s.abo + conso*s.kwh;                       // coût mensuel régime permanent
+    s.monthlyPromo = Math.max(0, s.abo - s.rem) + conso*s.kwh; // pendant la remise
+    s.cum = m => {                                          // coût cumulé (remise sur les 1ers mois)
+      const d = Math.min(m, s.remMois);
+      return s.install + d*s.monthlyPromo + (m-d)*s.monthly;
+    };
+    return s;
+  });
+}
+
+// ---------- SVG helpers ----------
+const SVGNS='http://www.w3.org/2000/svg';
+function mk(tag,attrs,txt){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e;}
+
+function niceCeil(x){
+  if(x<=0)return 10;
+  const p=Math.pow(10,Math.floor(Math.log10(x)));
+  const n=x/p;
+  const step = n<=1?1:n<=2?2:n<=5?5:10;
+  return step*p;
+}
+// pas de graduation « rond » (1/2/2,5/5 ×10ⁿ) pour ~5 ticks sur une amplitude donnée
+function niceStep(raw){
+  if(raw<=0)return 1;
+  const p=Math.pow(10,Math.floor(Math.log10(raw)));
+  const n=raw/p;
+  const s = n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10;
+  return s*p;
+}
+
+let lastScen=[], lastHorizon=120, plot1=null;
+let zoom1=null;                 // fenêtre de vue {x0,x1,y0,y1} en unités de données, ou null = vue complète
+const drag1={active:false,x:0,y:0,moved:false};
+
+function svgPoint(ev){          // coordonnées client → repère viewBox (1000×460)
+  const svg=$('chart1'); const r=svg.getBoundingClientRect();
+  return { x:(ev.clientX-r.left)*(1000/r.width), y:(ev.clientY-r.top)*(460/r.height), r };
+}
+
+function renderLineChart(scen, horizon){
+  const svg=$('chart1'); svg.innerHTML='';
+  const W=1000,H=460, mL=70,mR=20,mT=20,mB=46;
+  const pw=W-mL-mR, ph=H-mT-mB;
+  const visible = scen.filter(s=>!hidden[s.key]);
+  // fenêtre de vue
+  const x0 = zoom1? zoom1.x0 : 0;
+  const x1 = zoom1? zoom1.x1 : horizon;
+  let y0,y1;
+  if(zoom1){ y0=zoom1.y0; y1=zoom1.y1; }
+  else { let maxY=0; visible.forEach(s=>maxY=Math.max(maxY,s.cum(x1))); y0=0; y1=(maxY*1.02)||10; }
+  const spanX=(x1-x0)||1, spanY=(y1-y0)||1;
+  const xToPx = m => mL + ((m-x0)/spanX)*pw;
+  const yToPx = y => mT + ph - ((y-y0)/spanY)*ph;
+  const pxToM = px => x0 + ((px-mL)/pw)*spanX;
+  const pyToY = py => y0 + ((mT+ph-py)/ph)*spanY;
+
+  // clip de la zone de tracé
+  const defs=mk('defs'); const cp=mk('clipPath',{id:'plotclip'});
+  cp.appendChild(mk('rect',{x:mL,y:mT,width:pw,height:ph})); defs.appendChild(cp); svg.appendChild(defs);
+
+  // gridlines Y — graduations rondes, axe ajusté au max réel des courbes
+  const tickStep=niceStep(spanY/5);
+  for(let yv=Math.ceil(y0/tickStep-1e-9)*tickStep; yv<=y1+1e-6; yv+=tickStep){
+    const py=yToPx(yv);
+    svg.appendChild(mk('line',{x1:mL,y1:py,x2:W-mR,y2:py,stroke:'#2a2f3a','stroke-width':1}));
+    svg.appendChild(mk('text',{x:mL-10,y:py+4,fill:'#9aa4b2','font-size':12,'text-anchor':'end'}, eur0.format(yv===0?0:yv)));
+  }
+  // gridlines X (pas adapté à la fenêtre)
+  const STEPS=[1,2,3,6,12,24,36,60,120,240];
+  const step=STEPS.find(s=>spanX/s<=8)||240;
+  const startM=Math.ceil(x0/step)*step;
+  for(let m=startM;m<=x1+1e-6;m+=step){
+    const px=xToPx(m);
+    if(px<mL-0.5||px>W-mR+0.5) continue;
+    svg.appendChild(mk('line',{x1:px,y1:mT,x2:px,y2:mT+ph,stroke:'#20242e','stroke-width':1}));
+    const lbl = m%12===0 ? (m/12)+' an'+(m/12>1?'s':'') : m+' m';
+    svg.appendChild(mk('text',{x:px,y:H-16,fill:'#9aa4b2','font-size':12,'text-anchor':'middle'}, lbl));
+  }
+  svg.appendChild(mk('text',{x:mL+pw/2,y:H-2,fill:'#6b7686','font-size':11,'text-anchor':'middle'},'Durée de détention'));
+
+  // groupe clippé : courbes + pastilles
+  const g=mk('g',{'clip-path':'url(#plotclip)'}); svg.appendChild(g);
+  visible.forEach(s=>{
+    let d=''; const N=240, stp=spanX/N;
+    for(let i=0;i<=N;i++){ const m=x0+i*stp; d += (d?'L':'M')+xToPx(m).toFixed(1)+' '+yToPx(s.cum(m)).toFixed(1)+' '; }
+    g.appendChild(mk('path',{d,fill:'none',stroke:s.color,'stroke-width':2.5,'stroke-linejoin':'round'}));
+  });
+  // pastilles de croisement : où chaque option Enedis devient <= la ZePlug la moins chère
+  const zpsV=visible.filter(s=>s.key.startsWith('zp'));
+  const ref = zpsV.length? zpsV.slice().sort((a,b)=>a.cum(horizon)-b.cum(horizon))[0] : null;
+  if(ref){
+    visible.filter(s=>!s.key.startsWith('zp')).forEach(s=>{
+      const be = breakEvenMonth(s,ref);
+      if(be!=null && be>0){
+        const yv=s.cum(be);
+        if(be>=x0&&be<=x1&&yv>=y0&&yv<=y1) g.appendChild(mk('circle',{cx:xToPx(be),cy:yToPx(yv),r:5,fill:'#0f1115',stroke:s.color,'stroke-width':2.5}));
+      }
+    });
+  }
+
+  // guide de survol + rectangle de sélection + overlay capteur
+  const guide=mk('line',{x1:mL,y1:mT,x2:mL,y2:mT+ph,stroke:'#4dabf7','stroke-width':1,'stroke-dasharray':'4 3',opacity:0});
+  const selRect=mk('rect',{x:0,y:0,width:0,height:0,fill:'#4dabf7','fill-opacity':0.18,stroke:'#4dabf7','stroke-width':1,opacity:0});
+  const overlay=mk('rect',{x:mL,y:mT,width:pw,height:ph,fill:'transparent',style:'cursor:crosshair'});
+  svg.appendChild(guide); svg.appendChild(selRect); svg.appendChild(overlay);
+  plot1={mL,mR,mT,pw,ph,W,H,x0,x1,y0,y1,spanX,spanY,xToPx,yToPx,pxToM,pyToY,visible,guide,selRect};
+  $('zoomReset').style.display = zoom1? 'inline-block':'none';
+}
+
+function onHover1(ev){
+  if(!plot1||drag1.active)return;
+  const p=svgPoint(ev);
+  if(p.x<plot1.mL||p.x>plot1.mL+plot1.pw||p.y<plot1.mT||p.y>plot1.mT+plot1.ph){
+    plot1.guide.setAttribute('opacity',0); $('tt1').style.display='none'; return;
+  }
+  let m=Math.round(plot1.pxToM(p.x));
+  m=Math.max(Math.ceil(plot1.x0),Math.min(Math.floor(plot1.x1),m));
+  const gx=plot1.xToPx(m);
+  plot1.guide.setAttribute('x1',gx); plot1.guide.setAttribute('x2',gx); plot1.guide.setAttribute('opacity',1);
+  const tt=$('tt1');
+  const rows=plot1.visible.slice().sort((a,b)=>a.cum(m)-b.cum(m))
+    .map(s=>`<div class="tt-row"><span class="nm"><i style="background:${s.color}"></i>${s.name}</span><b>${eur0.format(s.cum(m))}</b></div>`).join('');
+  tt.innerHTML=`<div class="tt-h">Mois ${m} — ${(m/12).toFixed(1)} an(s)</div>${rows}`;
+  tt.style.display='block';
+  const r=$('chart1').getBoundingClientRect();
+  tt.style.left=Math.max(120,Math.min(r.width-120,(gx/plot1.W)*r.width))+'px';
+  tt.style.top=(plot1.mT/plot1.H*r.height)+'px';
+}
+
+function setupChart1Zoom(){
+  const svg=$('chart1');
+  const inPlot=p=> p.x>=plot1.mL&&p.x<=plot1.mL+plot1.pw&&p.y>=plot1.mT&&p.y<=plot1.mT+plot1.ph;
+  svg.addEventListener('mousedown',e=>{
+    if(!plot1)return; const p=svgPoint(e); if(!inPlot(p))return;
+    drag1.active=true; drag1.moved=false; drag1.x=p.x; drag1.y=p.y;
+    plot1.guide.setAttribute('opacity',0); $('tt1').style.display='none';
+    e.preventDefault();
+  });
+  svg.addEventListener('mousemove',e=>{
+    if(!plot1)return;
+    if(drag1.active){
+      drag1.moved=true; const p=svgPoint(e);
+      const x=Math.max(plot1.mL,Math.min(plot1.mL+plot1.pw,p.x));
+      const y=Math.max(plot1.mT,Math.min(plot1.mT+plot1.ph,p.y));
+      plot1.selRect.setAttribute('x',Math.min(drag1.x,x)); plot1.selRect.setAttribute('y',Math.min(drag1.y,y));
+      plot1.selRect.setAttribute('width',Math.abs(x-drag1.x)); plot1.selRect.setAttribute('height',Math.abs(y-drag1.y));
+      plot1.selRect.setAttribute('opacity',1);
+    } else onHover1(e);
+  });
+  window.addEventListener('mouseup',e=>{
+    if(!drag1.active)return; drag1.active=false;
+    if(plot1) plot1.selRect.setAttribute('opacity',0);
+    const p=svgPoint(e);
+    const x=Math.max(plot1.mL,Math.min(plot1.mL+plot1.pw,p.x));
+    const y=Math.max(plot1.mT,Math.min(plot1.mT+plot1.ph,p.y));
+    if(Math.abs(x-drag1.x)<8||Math.abs(y-drag1.y)<8)return; // sélection trop petite → ignorer
+    const nx0=Math.max(0,plot1.pxToM(Math.min(drag1.x,x)));
+    const nx1=plot1.pxToM(Math.max(drag1.x,x));
+    const ny1=plot1.pyToY(Math.min(drag1.y,y));   // haut de la sélection = grande valeur €
+    const ny0=Math.max(0,plot1.pyToY(Math.max(drag1.y,y)));
+    zoom1={x0:nx0,x1:nx1,y0:ny0,y1:ny1};
+    renderLineChart(lastScen,lastHorizon);
+  });
+  svg.addEventListener('mouseleave',()=>{ if(plot1)plot1.guide.setAttribute('opacity',0); $('tt1').style.display='none'; });
+  svg.addEventListener('dblclick',()=>{ zoom1=null; renderLineChart(lastScen,lastHorizon); });
+  $('zoomReset').addEventListener('click',()=>{ zoom1=null; renderLineChart(lastScen,lastHorizon); });
+}
+
+function renderBarChart(scen){
+  const svg=$('chart2'); svg.innerHTML='';
+  const W=1000,H=360,mL=70,mR=20,mT=20,mB=70;
+  const pw=W-mL-mR, ph=H-mT-mB;
+  let maxY=niceCeil(Math.max(...scen.map(s=>s.monthly))*1.1);
+  const yToPx=y=>mT+ph-(y/maxY)*ph;
+  for(let i=0;i<=5;i++){const yv=maxY*i/5,py=yToPx(yv);
+    svg.appendChild(mk('line',{x1:mL,y1:py,x2:W-mR,y2:py,stroke:'#2a2f3a'}));
+    svg.appendChild(mk('text',{x:mL-10,y:py+4,fill:'#9aa4b2','font-size':12,'text-anchor':'end'},eur0.format(yv)));
+  }
+  const n=scen.length, gap=pw/n, bw=Math.min(90,gap*0.55);
+  scen.forEach((s,i)=>{
+    const cx=mL+gap*(i+0.5);
+    // abonnement part
+    const aboH=(s.abo/maxY)*ph, enH=((s.monthly-s.abo)/maxY)*ph;
+    const yEn=yToPx(s.monthly), yAbo=yToPx(s.abo);
+    svg.appendChild(mk('rect',{x:cx-bw/2,y:yEn,width:bw,height:enH,fill:s.color,rx:4,opacity:0.95}));
+    svg.appendChild(mk('rect',{x:cx-bw/2,y:yAbo,width:bw,height:aboH,fill:s.color,rx:4,opacity:0.45}));
+    svg.appendChild(mk('text',{x:cx,y:yEn-8,fill:'#e7ebf2','font-size':13,'font-weight':700,'text-anchor':'middle'},eur2.format(s.monthly)));
+    // label
+    const words=s.name.split(' ');
+    s.name.length>14 ? (()=>{
+      svg.appendChild(mk('text',{x:cx,y:H-38,fill:'#cfd6e0','font-size':11,'text-anchor':'middle'},words.slice(0,2).join(' ')));
+      svg.appendChild(mk('text',{x:cx,y:H-24,fill:'#cfd6e0','font-size':11,'text-anchor':'middle'},words.slice(2).join(' ')));
+    })() : svg.appendChild(mk('text',{x:cx,y:H-30,fill:'#cfd6e0','font-size':11,'text-anchor':'middle'},s.name));
+  });
+  // legend for opacity meaning
+  svg.appendChild(mk('rect',{x:mL,y:6,width:12,height:12,fill:'#888',opacity:0.45,rx:2}));
+  svg.appendChild(mk('text',{x:mL+18,y:16,fill:'#9aa4b2','font-size':11},'Abonnement'));
+  svg.appendChild(mk('rect',{x:mL+110,y:6,width:12,height:12,fill:'#888',opacity:0.95,rx:2}));
+  svg.appendChild(mk('text',{x:mL+128,y:16,fill:'#9aa4b2','font-size':11},'Énergie'));
+}
+
+function breakEvenMonth(cand, ref){
+  // 1er mois où la candidate (cand) devient <= référence (ref). Recherche numérique
+  // (cum non linéaire à cause des remises temporaires). Cap à 600 mois (50 ans).
+  const CAP=600;
+  if(cand.cum(0)<=ref.cum(0)) {
+    // déjà moins chère au mois 0 ; vérifier qu'elle le reste (sinon pas un vrai croisement)
+    if(cand.monthly<=ref.monthly) return 0;
+  }
+  for(let m=1;m<=CAP;m++){ if(cand.cum(m)<=ref.cum(m)) return m; }
+  return null; // ne rattrape jamais dans l'horizon raisonnable
+}
+
+function renderTable(scen,horizon){
+  const tb=$('table').querySelector('tbody'); tb.innerHTML='';
+  const cols=[12,36,60,120,horizon];
+  // find min per column for highlight
+  const mins={};
+  ['monthly',12,36,60,120,'h'].forEach(()=>{});
+  const colMin = cols.map(m=>Math.min(...scen.map(s=>s.cum(m))));
+  const monMin = Math.min(...scen.map(s=>s.monthly));
+  scen.forEach(s=>{
+    const tr=document.createElement('tr');
+    let cells=`<td><span class="tag" style="background:${s.color}"></span>${s.name}</td>`+
+      `<td>${eur0.format(s.install)}</td>`+
+      `<td>${s.kwh.toFixed(3)} €</td>`+
+      `<td class="${Math.abs(s.monthly-monMin)<0.005?'cheapest':''}">${eur2.format(s.monthly)}</td>`;
+    cols.forEach((m,i)=>{
+      const val=s.cum(m); const cheap=Math.abs(val-colMin[i])<0.5;
+      cells+=`<td class="${cheap?'cheapest':''}">${eur0.format(val)}</td>`;
+    });
+    tr.innerHTML=cells; tb.appendChild(tr);
+  });
+  // de-dup horizon column header if equals 120
+  $('table').querySelectorAll('thead th')[8].textContent = (horizon/12).toFixed(0)+' ans';
+}
+
+function renderBreakEven(scen,horizon){
+  // référence = formule ZePlug la moins chère à l'horizon
+  const zps=scen.filter(s=>s.key.startsWith('zp'));
+  const ref=zps.slice().sort((a,b)=>a.cum(horizon)-b.cum(horizon))[0];
+  const box=$('breakeven');
+  if(!ref){ box.innerHTML='<p>Activez au moins une formule ZePlug pour calculer les seuils de rentabilité (la référence de comparaison).</p>'; return; }
+  const intro=`<p style="margin:0 0 8px">Référence : <i style="background:${ref.color};width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px"></i><strong>${ref.name}</strong> (la formule ZePlug la moins chère à ${(horizon/12).toFixed(0)} ans).</p>`;
+  const rows=scen.filter(s=>!s.key.startsWith('zp')).map(s=>{
+    const be=breakEvenMonth(s,ref);
+    let txt;
+    if(be==null) txt=`<span style="color:var(--bad)">jamais (reste plus chère que ${ref.name})</span>`;
+    else if(be<=0) txt=`<span style="color:var(--good)">immédiatement (dès le 1er mois)</span>`;
+    else txt=`<strong style="color:var(--accent)">${be} mois (~${(be/12).toFixed(1)} ans)</strong>`;
+    return `<div class="tt-row" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="nm"><i style="background:${s.color};width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px"></i>${s.name} devient rentable :</span> ${txt}</div>`;
+  }).join('');
+  box.innerHTML=intro+rows;
+}
+
+function renderSpeed(){
+  const eff=v('veff')||16;          // kWh/100km
+  const bat=v('vbat')||60;          // kWh
+  const conso=v('conso');           // kWh/mois
+  const kmPerKwh = 100/eff;         // km par kWh
+  const dayNeed = conso/30;         // kWh/jour moyen
+  const POWERS=[
+    {kw:3.7, via:'ZePlug F1 · Enedis'},
+    {kw:7.4, via:'ZePlug F2 · Enedis'},
+    {kw:11,  via:'ZePlug F3 · Enedis'},
+    {kw:22,  via:'Enedis uniquement'},
+  ];
+  const fmtH=h=> h<1 ? Math.round(h*60)+' min' : (Math.floor(h)+' h'+(Math.round((h%1)*60)?' '+Math.round((h%1)*60).toString().padStart(2,'0'):''));
+  const tb=$('speedtable').querySelector('tbody'); tb.innerHTML='';
+  POWERS.forEach(p=>{
+    const kmh=p.kw*kmPerKwh;                 // km récupérés par heure
+    const kwh1h=p.kw;                        // kWh en 1h (rendement ~100% simplifié)
+    const t2080=(0.6*bat)/p.kw;              // h pour 20→80%
+    const night=p.kw*8;                      // kWh en 8h
+    const nightKm=night*kmPerKwh;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><strong>${p.kw} kW</strong></td><td style="text-align:left;color:var(--muted)">${p.via}</td>`+
+      `<td>${Math.round(kmh)} km/h</td>`+
+      `<td>${Math.round(kmh)} km · ${kwh1h.toFixed(1)} kWh</td>`+
+      `<td>${fmtH(t2080)}</td>`+
+      `<td>${Math.round(night)} kWh ≈ ${Math.round(nightKm)} km</td>`;
+    tb.appendChild(tr);
+  });
+  // note dynamique selon le besoin quotidien
+  const p37=3.7*kmPerKwh, daysCovered37=(3.7*8)/dayNeed; // combien de jours de conso couvre une nuit à 3.7kW
+  $('speednote').innerHTML=`<strong>💡 À retenir.</strong> Avec votre profil (${num.format(conso)} kWh/mois ≈ ${dayNeed.toFixed(1)} kWh/jour, soit ${Math.round(dayNeed*100/eff)} km/jour), une borne <strong>3,7 kW recharge ~${Math.round(p37)} km par heure</strong> : une nuit de 8 h en heures creuses récupère ~${Math.round(3.7*8*100/eff)} km, ce qui couvre <strong>${daysCovered37>=1?'largement':'à peine'}</strong> votre besoin quotidien. La 3,7 kW (la moins chère) convient donc bien à une <strong>recharge nocturne d'un usage modéré</strong>, mais montre ses limites si vous devez : faire le plein vite, récupérer beaucoup d'autonomie sur une fenêtre courte, ou si vous roulez beaucoup. Pour ces cas, privilégiez 7,4 / 11 / 22 kW — et notez qu'avec ZePlug monter en puissance fait grimper l'abonnement, alors qu'avec Enedis le choix de la puissance est libre et découplé du prix de l'énergie. Comptez aussi qu'une recharge 20→80 % d'une batterie ${bat} kWh prend <strong>${fmtH((0.6*bat)/3.7)} en 3,7 kW</strong> contre <strong>${fmtH((0.6*bat)/11)} en 11 kW</strong>.`;
+}
+
+function renderVerdict(scen,horizon){
+  const sorted=scen.slice().sort((a,b)=>a.cum(horizon)-b.cum(horizon));
+  const win=sorted[0], second=sorted[1];
+  const save=second.cum(horizon)-win.cum(horizon);
+  const cheapMonthly=scen.slice().sort((a,b)=>a.monthly-b.monthly)[0];
+  const speedWarn = win.key==='zp1'
+    ? `<div style="margin-top:8px;color:#f0a868">⚠️ Attention : la moins chère ici est la <strong>3,7 kW, la plus lente</strong> des options. Vérifiez qu'elle suffit à votre usage (voir « Vitesse de recharge » ci-dessous) avant de trancher sur le seul critère du coût.</div>`
+    : '';
+  $('verdict').innerHTML=`<div class="big">🏆 À <strong>${(horizon/12).toFixed(0)} ans</strong> et <strong>${num.format(v('conso'))} kWh/mois</strong>, la solution la moins chère est <strong>${win.name}</strong> avec un coût total de <strong>${eur0.format(win.cum(horizon))}</strong>.</div>
+    <div style="margin-top:6px;color:var(--muted)">Soit ${eur0.format(save)} de moins que la 2ᵉ (${second.name}). Coût mensuel le plus bas : <strong style="color:#69db7c">${cheapMonthly.name}</strong> à ${eur2.format(cheapMonthly.monthly)}/mois.</div>${speedWarn}`;
+}
+
+function renderKPIs(scen,horizon){
+  const sorted=scen.slice().sort((a,b)=>a.cum(horizon)-b.cum(horizon));
+  $('kpis').innerHTML=sorted.map((s,i)=>`
+    <div class="kpi" style="border-left:4px solid ${s.color}">
+      <div class="k">${i===0?'🥇 ':''}${s.name}</div>
+      <div class="v">${eur0.format(s.cum(horizon))}</div>
+      <div class="k">${eur2.format(s.monthly)}/mois · install. ${eur0.format(s.install)}</div>
+    </div>`).join('');
+}
+
+function renderLegend(scen){
+  const lg=$('legend1'); lg.innerHTML='';
+  scen.forEach(s=>{
+    const it=document.createElement('div');
+    it.className='item'+(hidden[s.key]?' off':'');
+    it.innerHTML=`<span class="swatch" style="background:${s.color}"></span>${s.name}`;
+    it.onclick=()=>{hidden[s.key]=!hidden[s.key]; recompute();};
+    lg.appendChild(it);
+  });
+}
+
+function updateTempoBasis(){
+  const flexOn=$('t_flex').checked;
+  ['t_pbl','t_pbc','t_prg'].forEach(id=>{$(id).disabled=!flexOn;});
+  $('t_flexrow').style.opacity = flexOn? '1':'0.45';
+  let wbl,wbc,wrg,src;
+  if(flexOn){ wbl=v('t_pbl'); wbc=v('t_pbc'); wrg=v('t_prg'); src='répartition personnalisée'; }
+  else { wbl=v('t_nbl'); wbc=v('t_nbc'); wrg=v('t_nrg'); src='calendrier des jours'; }
+  const tot=wbl+wbc+wrg||1, pct=x=>Math.round(x/tot*100);
+  $('t_flexhint').textContent=`Pondération : ${src} → ${pct(wbl)} % bleus · ${pct(wbc)} % blancs · ${pct(wrg)} % rouges.`;
+}
+
+function recompute(){
+  const scen=buildScenarios();
+  const horizon=v('horizon');
+  lastScen=scen; lastHorizon=horizon;
+  updateEnablerStyles();
+  updateTempoBasis();
+  // range labels
+  $('conso_v').textContent=num.format(v('conso'))+' kWh/mois';
+  $('horizon_v').textContent=horizon+' mois ('+(horizon/12).toFixed(1)+' ans)';
+  $('partHC_v').textContent=v('partHC')+' %';
+  renderSpeed();
+  if(!scen.length){            // tous les scénarios désactivés
+    $('verdict').innerHTML='<div class="big">Aucun scénario activé. Cochez au moins une option dans les paramètres pour afficher la comparaison.</div>';
+    $('kpis').innerHTML=''; $('chart1').innerHTML=''; $('chart2').innerHTML='';
+    $('table').querySelector('tbody').innerHTML=''; $('breakeven').innerHTML=''; $('legend1').innerHTML='';
+    return;
+  }
+  renderVerdict(scen,horizon);
+  renderKPIs(scen,horizon);
+  renderLineChart(scen,horizon);
+  renderBarChart(scen);
+  renderTable(scen,horizon);
+  renderBreakEven(scen,horizon);
+  renderLegend(scen);
+}
+
+// grise les fieldsets dont le scénario est désactivé
+function updateEnablerStyles(){
+  ENABLERS.forEach(id=>{
+    const cb=$(id), fs=cb.closest('fieldset');
+    if(fs){ fs.style.opacity = cb.checked? '1':'0.45'; }
+  });
+}
+
+// export PDF via l'impression du navigateur (« Enregistrer au format PDF »)
+$('exportPdf').addEventListener('click',()=>{ window.print(); });
+
+// bouton « Configuration des coûts avancée »
+$('toggleAdvanced').addEventListener('click',()=>{
+  const adv=$('advanced'), open=adv.style.display==='none';
+  adv.style.display=open?'block':'none';
+  const btn=$('toggleAdvanced');
+  btn.setAttribute('aria-expanded',open);
+  btn.innerHTML='⚙️ Configuration des coûts avancée '+(open?'▾':'▸');
+});
+
+// listeners
+INPUTS.forEach(id=>{$(id).addEventListener('input',recompute);});
+$('t_avoid').addEventListener('input',recompute);
+ENABLERS.forEach(id=>{$(id).addEventListener('change',recompute);});
+$('reset').addEventListener('click',()=>{
+  INPUTS.forEach(id=>{const el=$(id); if(el.type==='checkbox')el.checked=DEFAULTS[id];else el.value=DEFAULTS[id];});
+  $('t_avoid').checked=DEFAULTS['t_avoid'];
+  ENABLERS.forEach(id=>{$(id).checked=DEFAULTS[id];});
+  Object.keys(hidden).forEach(k=>delete hidden[k]);
+  zoom1=null;
+  recompute();
+});
+window.addEventListener('resize',()=>{ if(lastScen.length) renderLineChart(lastScen,lastHorizon); });
+setupChart1Zoom();
+recompute();
+</script>
+</body>
+</html>
