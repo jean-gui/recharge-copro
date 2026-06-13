@@ -15,6 +15,7 @@ solutions de recharge collective :
 - **Graphique du coût cumulé** avec zoom par sélection et détection des seuils de rentabilité.
 - **Coût mensuel récurrent**, tableau récapitulatif, et tableau des **vitesses de recharge**.
 - Mode **Tempo « recharge flexible »** (répartition de la recharge par couleur de jour).
+- **Inflation des tarifs** optionnelle (revalorisation annuelle des abonnements et du kWh).
 - Activation/désactivation de chaque scénario, configuration des coûts repliable.
 - **Export PDF** (thème clair automatique à l'impression).
 

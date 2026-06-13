@@ -196,6 +196,11 @@
         <input type="number" id="vbat" value="60" step="1">
         <span class="hint">Pour estimer le temps d'une recharge 20 → 80 %.</span>
       </div>
+      <div class="field">
+        <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:8px"><input type="checkbox" id="infl_on" style="width:auto;flex:none"> Inflation des tarifs <span class="rangeval" id="infl_v"></span></label>
+        <input type="number" id="infl_rate" value="4" step="0.5" min="0">
+        <span class="hint">% par an, appliqué aux abonnements et au prix du kWh (revalorisés chaque année). L'installation n'est pas concernée. Pénalise davantage la solution au coût d'usage le plus élevé.</span>
+      </div>
     </div>
 
     <h3 style="margin-top:22px">Solution Enedis — coûts d'installation communs</h3>
@@ -510,7 +515,7 @@ const eur2 = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maxi
 const num  = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
 
 const DEFAULTS = {};
-const INPUTS = ['conso','horizon','partHC','veff','vbat','zp_remise','zp_remmois',
+const INPUTS = ['conso','horizon','partHC','veff','vbat','infl_on','infl_rate','zp_remise','zp_remmois',
   'zp1_name','zp1_cat','zp1_aid','zp1_abo','zp1_hc','zp1_hp',
   'zp2_name','zp2_cat','zp2_aid','zp2_abo','zp2_hc','zp2_hp',
   'zp3_name','zp3_cat','zp3_aid','zp3_abo','zp3_hc','zp3_hp',
@@ -565,6 +570,7 @@ function buildScenarios(){
   $('en_net').textContent = eur0.format(enBorneNet);
   const teff = tempoEff(partHC);
   $('tempo_eff').textContent = teff.toFixed(3);
+  const infl = $('infl_on').checked ? Math.max(0, v('infl_rate'))/100 : 0;  // taux d'inflation annuel
   return [
     {key:'zp1', name:$('zp1_name').value||'ZePlug 1', color:COLORS.zp1, install:zp1Net,
      abo:v('zp1_abo'), kwh:mix(v('zp1_hc'),v('zp1_hp')), rem:zpRem, remMois:zpRemMois},
@@ -584,11 +590,27 @@ function buildScenarios(){
      abo:v('cust_abo'), kwh:mix(v('cust_hc'),v('cust_hp')), rem:0, remMois:0},
   ].filter(s=>{ const cb=$('on_'+s.key); return !cb || cb.checked; })   // scénarios activés uniquement
    .map(s=>{
-    s.monthly = s.abo + conso*s.kwh;                       // coût mensuel régime permanent
+    s.monthly = s.abo + conso*s.kwh;                       // coût mensuel régime permanent (année 0)
     s.monthlyPromo = Math.max(0, s.abo - s.rem) + conso*s.kwh; // pendant la remise
-    s.cum = m => {                                          // coût cumulé (remise sur les 1ers mois)
-      const d = Math.min(m, s.remMois);
-      return s.install + d*s.monthlyPromo + (m-d)*s.monthly;
+    s.cum = m => {                                         // coût cumulé
+      if(m<=0) return s.install;
+      if(!infl){                                           // sans inflation : formule linéaire
+        const d = Math.min(m, s.remMois);
+        return s.install + d*s.monthlyPromo + (m-d)*s.monthly;
+      }
+      // avec inflation : abonnement + énergie revalorisés chaque année (palier de 12 mois)
+      let total = s.install;
+      const whole = Math.floor(m);
+      for(let k=1;k<=whole;k++){
+        const base = (k<=s.remMois)? s.monthlyPromo : s.monthly;
+        total += base * Math.pow(1+infl, Math.floor((k-1)/12));
+      }
+      const frac = m - whole;
+      if(frac>0){
+        const k = whole+1, base = (k<=s.remMois)? s.monthlyPromo : s.monthly;
+        total += frac * base * Math.pow(1+infl, Math.floor((k-1)/12));
+      }
+      return total;
     };
     return s;
   });
@@ -880,7 +902,8 @@ function renderVerdict(scen,horizon){
   const speedWarn = win.key==='zp1'
     ? `<div style="margin-top:8px;color:#f0a868">⚠️ Attention : la moins chère ici est la <strong>3,7 kW, la plus lente</strong> des options. Vérifiez qu'elle suffit à votre usage (voir « Vitesse de recharge » ci-dessous) avant de trancher sur le seul critère du coût.</div>`
     : '';
-  $('verdict').innerHTML=`<div class="big">🏆 À <strong>${(horizon/12).toFixed(0)} ans</strong> et <strong>${num.format(v('conso'))} kWh/mois</strong>, la solution la moins chère est <strong>${win.name}</strong> avec un coût total de <strong>${eur0.format(win.cum(horizon))}</strong>.</div>
+  const inflNote = $('infl_on').checked ? ` <span style="font-size:14px;color:var(--muted)">(inflation des tarifs ${v('infl_rate')} %/an incluse)</span>` : '';
+  $('verdict').innerHTML=`<div class="big">🏆 À <strong>${(horizon/12).toFixed(0)} ans</strong> et <strong>${num.format(v('conso'))} kWh/mois</strong>, la solution la moins chère est <strong>${win.name}</strong> avec un coût total de <strong>${eur0.format(win.cum(horizon))}</strong>.${inflNote}</div>
     <div style="margin-top:6px;color:var(--muted)">Soit ${eur0.format(save)} de moins que la 2ᵉ (${second.name}). Coût mensuel le plus bas : <strong style="color:#69db7c">${cheapMonthly.name}</strong> à ${eur2.format(cheapMonthly.monthly)}/mois.</div>${speedWarn}`;
 }
 
@@ -922,6 +945,11 @@ function recompute(){
   lastScen=scen; lastHorizon=horizon;
   updateEnablerStyles();
   updateTempoBasis();
+  // inflation : grisage du taux + libellé
+  const inflOn=$('infl_on').checked;
+  $('infl_rate').disabled=!inflOn;
+  $('infl_rate').style.opacity=inflOn?'1':'0.45';
+  $('infl_v').textContent=inflOn? (v('infl_rate')+' %/an') : '(désactivée)';
   // range labels
   $('conso_v').textContent=num.format(v('conso'))+' kWh/mois';
   $('horizon_v').textContent=horizon+' mois ('+(horizon/12).toFixed(1)+' ans)';
