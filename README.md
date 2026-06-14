@@ -7,7 +7,7 @@ solutions de recharge collective :
 1. **ZePlug** — opérateur clés en main (3 formules : 3,7 / 7,4 / 11 kW).
 2. **Enedis « réseau électrique auto »** (préfinancement + compteur Linky individuel),
    avec libre choix du fournisseur : EDF HP/HC, EDF Tempo, TotalEnergies Charge'Heures,
-   tarif dynamique (Octopus Go), ou un fournisseur personnalisé.
+   Octopus Go, ou un fournisseur personnalisé, et choix de la puissance souscrite (6/9/12 kVA).
 
 ## Fonctionnalités
 
@@ -16,6 +16,7 @@ solutions de recharge collective :
 - **Coût mensuel récurrent**, tableau récapitulatif, et tableau des **vitesses de recharge**.
 - Mode **Tempo « recharge flexible »** (répartition de la recharge par couleur de jour).
 - **Inflation des tarifs** optionnelle (revalorisation annuelle des abonnements et du kWh).
+- **Puissance souscrite Enedis** (6/9/12 kVA) majorant l'abonnement selon les grilles réelles.
 - Activation/désactivation de chaque scénario, configuration des coûts repliable.
 - **Export PDF** (thème clair automatique à l'impression).
 

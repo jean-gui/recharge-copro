@@ -330,11 +330,13 @@
         </div>
       </fieldset>
       <fieldset>
-        <legend><input type="checkbox" id="on_dyn" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--dyn)"></span>Tarif dynamique / VE piloté (type Octopus)</legend>
+        <legend><input type="checkbox" id="on_dyn" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--dyn)"></span>Octopus Go</legend>
         <div class="cols-2">
           <div class="field"><label for="dyn_abo">Abonnement €/mois</label><input type="number" id="dyn_abo" value="15.65" step="0.01"></div>
-          <div class="field"><label for="dyn_kwh">kWh effectif (recharge pilotée) €</label><input type="number" id="dyn_kwh" value="0.12" step="0.0001"></div>
-          <div class="field" style="grid-column:1/-1"><span class="hint">Représente <strong>Octopus Go</strong> (HC nocturnes ~41 % sous les HP), l'option réaliste en copropriété. ⚠️ <em>Intelligent Octopus</em> (qui descendrait ~0,08 €) est réservé aux <strong>maisons individuelles</strong> : non éligible sur un compteur VE de copro. Prix variable, à ajuster.</span></div>
+          <div class="field"></div>
+          <div class="field"><label for="dyn_hc">kWh creuses €</label><input type="number" id="dyn_hc" value="0.1251" step="0.0001"></div>
+          <div class="field"><label for="dyn_hp">kWh pleines €</label><input type="number" id="dyn_hp" value="0.2132" step="0.0001"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Offre HP/HC indexée TRV, HC nocturnes ~41 % sous les HP (idéale recharge programmée). ⚠️ <em>Intelligent Octopus</em> (~0,08 €/kWh) est réservé aux <strong>maisons individuelles</strong> : non éligible sur un compteur VE de copro.</span></div>
         </div>
       </fieldset>
       <fieldset>
@@ -501,8 +503,8 @@
           <li><strong>Prime ADVENIR — point de recharge individuel en copropriété</strong> : depuis le 1ᵉʳ avril 2026, <strong>50 % du coût HT plafonné à 1 000 €</strong> (contre 600 € auparavant). S'applique aux dossiers votés en AG à partir du 1/4/2026. Pour une borne + pose à ~1 900 €, l'aide atteint ~950 € (sous le plafond).</li>
           <li><strong>EDF Heures Pleines/Creuses</strong> (févr. 2026) : 0,2065 € HP / 0,1579 € HC ; abonnement 6 kVA ~15,65 €/mois.</li>
           <li><strong>EDF Tempo</strong> (juin 2026) : Bleu 0,1612 HP / 0,1325 HC ; Blanc 0,1871 / 0,1499 ; Rouge 0,7060 / 0,1575 ; 300 jours bleus, 43 blancs, 22 rouges ; abonnement ~15,59 €/mois.</li>
-          <li><strong>TotalEnergies Charge'Heures</strong> (offre VE, juin 2026) : HP 0,2305 € · HC 0,1579 € · <strong>super creuses 2 h–6 h 0,1337 €</strong> ; abonnement 6 kVA ~15,65 €/mois.</li>
-          <li><strong>Tarif dynamique (Octopus)</strong> : le scénario représente <em>Octopus Go</em> (HC nocturnes ~41 % sous les HP), seule option Octopus pertinente en copropriété ; le €/kWh effectif par défaut (0,12 €) est une <strong>estimation à ajuster</strong>. <em>Intelligent Octopus</em> (recharge pilotée, qui pourrait descendre ~0,08 €/kWh) est <strong>réservé aux maisons individuelles</strong> et donc <strong>non éligible</strong> sur un compteur VE de copropriété ; à vérifier aussi qu'Octopus accepte un point de livraison secondaire dédié.</li>
+          <li><strong>TotalEnergies Charge'Heures</strong> (grille 1ᵉʳ juin 2026) : HP 0,2305 € · HC 0,1579 € · <strong>super creuses 2 h–6 h 0,1337 €</strong> ; abonnement TTC 6 kVA 15,65 € / 9 kVA 19,83 € / 12 kVA 23,93 €/mois.</li>
+          <li><strong>Octopus Go</strong> (offre VE, indexée TRV) : <strong>HP 0,2132 € · HC 0,1251 €</strong> (HC ~41 % sous les HP) ; abonnement 6 kVA 187,80 €/an (15,65 €/mois). <em>Intelligent Octopus</em> (recharge pilotée, qui pourrait descendre ~0,08 €/kWh) est <strong>réservé aux maisons individuelles</strong> et donc <strong>non éligible</strong> sur un compteur VE de copropriété ; vérifier aussi qu'Octopus accepte un point de livraison secondaire dédié.</li>
         </ul>
         <p>Sources : <a href="https://www.zeplug.com/news/abonnement-borne-de-recharge" target="_blank">ZePlug</a>,
         <a href="https://www.enedis.fr/reseau-electrique-auto-prefinancement" target="_blank">Enedis – réseau électrique auto</a>,
@@ -531,7 +533,7 @@ const INPUTS = ['conso','horizon','partHC','veff','vbat','infl_on','infl_rate','
   'en_pref','en_cat','en_aid','en_kva',
   'ehc_abo','ehc_hc','ehc_hp','t_abo','t_bl_hc','t_bl_hp','t_bc_hc','t_bc_hp',
   't_rg_hc','t_rg_hp','t_nbl','t_nbc','t_nrg','t_flex','t_pbl','t_pbc','t_prg',
-  'tsc_abo','tsc_sc','tsc_hp','dyn_abo','dyn_kwh',
+  'tsc_abo','tsc_sc','tsc_hp','dyn_abo','dyn_hc','dyn_hp',
   'cust_name','cust_abo','cust_hc','cust_hp'];
 INPUTS.forEach(id=>{const el=$(id); DEFAULTS[id]= el.type==='checkbox'?el.checked:el.value;});
 DEFAULTS['t_avoid']=$('t_avoid').checked;
@@ -542,6 +544,17 @@ ENABLERS.forEach(id=>{DEFAULTS[id]=$(id).checked;});
 const COLORS = {zp1:'#fd7e14',zp2:'#fab005',zp3:'#e64980',eb:'#1971c2',ehc:'#4263eb',et:'#37b24d',
   tsc:'#9775fa',ohm:'#66a80f',dyn:'#15aabf',cust:'#adb5bd'};
 const hidden = {}; // legend toggle state
+
+// majoration d'abonnement par puissance souscrite (€/mois, écart vs 6 kVA)
+// ehc/et = valeurs EDF réelles ; _def = estimation (part réseau) pour les offres non-EDF
+const KVA_INC = {
+  ehc:  {'6':0, '9':3.91, '12':7.67},   // EDF HP/HC (réel)
+  et:   {'6':0, '9':3.79, '12':7.48},   // EDF Tempo (réel)
+  tsc:  {'6':0, '9':4.18, '12':8.28},   // TotalEnergies Charge'Heures (réel)
+  dyn:  {'6':0, '9':4.18, '12':8.03},   // Octopus Go (réel)
+  _def: {'6':0, '9':3.85, '12':7.57},   // fournisseur perso (estimation, part réseau régulée)
+};
+const kvaDeltaFor = (key,kva)=> (KVA_INC[key]||KVA_INC._def)[kva] || 0;
 
 function v(id){return parseFloat($(id).value)||0;}
 
@@ -570,9 +583,8 @@ function buildScenarios(){
   const zp3Net = net('zp3_cat','zp3_aid');
   const enBorneNet = net('en_cat','en_aid');
   const enInstall = v('en_pref')+enBorneNet;
-  // majoration d'abonnement selon la puissance souscrite (incrément réseau régulé, €/mois)
-  const KVA_DELTA = {'6':0, '9':4.40, '12':8.25};
-  const kvaDelta = KVA_DELTA[$('en_kva').value] || 0;
+  // majoration d'abonnement selon la puissance souscrite (incrément par offre, €/mois)
+  const kva = $('en_kva').value;
   const zpRem = v('zp_remise');           // remise €/mois sur l'abonnement ZePlug
   const zpRemMois = v('zp_remmois');       // durée de la remise (mois)
   // affichage des restes à charge
@@ -591,15 +603,15 @@ function buildScenarios(){
     {key:'zp3', name:$('zp3_name').value||'ZePlug 3', color:COLORS.zp3, install:zp3Net,
      abo:v('zp3_abo'), kwh:mix(v('zp3_hc'),v('zp3_hp')), rem:zpRem, remMois:zpRemMois},
     {key:'ehc', name:'Enedis + EDF HP/HC', color:COLORS.ehc, install:enInstall,
-     abo:v('ehc_abo')+kvaDelta, kwh:mix(v('ehc_hc'),v('ehc_hp')), rem:0, remMois:0},
+     abo:v('ehc_abo')+kvaDeltaFor('ehc',kva), kwh:mix(v('ehc_hc'),v('ehc_hp')), rem:0, remMois:0},
     {key:'et', name:'Enedis + EDF Tempo', color:COLORS.et, install:enInstall,
-     abo:v('t_abo')+kvaDelta, kwh:teff, rem:0, remMois:0},
+     abo:v('t_abo')+kvaDeltaFor('et',kva), kwh:teff, rem:0, remMois:0},
     {key:'tsc', name:'Enedis + TotalEnergies Charge’Heures', color:COLORS.tsc, install:enInstall,
-     abo:v('tsc_abo')+kvaDelta, kwh:mix(v('tsc_sc'),v('tsc_hp')), rem:0, remMois:0},
-    {key:'dyn', name:'Enedis + tarif dynamique (Octopus)', color:COLORS.dyn, install:enInstall,
-     abo:v('dyn_abo')+kvaDelta, kwh:v('dyn_kwh'), rem:0, remMois:0},
+     abo:v('tsc_abo')+kvaDeltaFor('tsc',kva), kwh:mix(v('tsc_sc'),v('tsc_hp')), rem:0, remMois:0},
+    {key:'dyn', name:'Enedis + Octopus Go', color:COLORS.dyn, install:enInstall,
+     abo:v('dyn_abo')+kvaDeltaFor('dyn',kva), kwh:mix(v('dyn_hc'),v('dyn_hp')), rem:0, remMois:0},
     {key:'cust', name:'Enedis + '+($('cust_name').value||'fournisseur perso'), color:COLORS.cust, install:enInstall,
-     abo:v('cust_abo')+kvaDelta, kwh:mix(v('cust_hc'),v('cust_hp')), rem:0, remMois:0},
+     abo:v('cust_abo')+kvaDeltaFor('cust',kva), kwh:mix(v('cust_hc'),v('cust_hp')), rem:0, remMois:0},
   ].filter(s=>{ const cb=$('on_'+s.key); return !cb || cb.checked; })   // scénarios activés uniquement
    .map(s=>{
     s.monthly = s.abo + conso*s.kwh;                       // coût mensuel régime permanent (année 0)
@@ -962,10 +974,11 @@ function recompute(){
   $('infl_rate').disabled=!inflOn;
   $('infl_rate').style.opacity=inflOn?'1':'0.45';
   $('infl_v').textContent=inflOn? (v('infl_rate')+' %/an') : '(désactivée)';
-  // majoration d'abonnement selon la puissance souscrite Enedis
-  const KVA_DELTA_UI={'6':0,'9':4.40,'12':8.25};
-  const kd=KVA_DELTA_UI[$('en_kva').value]||0;
-  $('en_kva_delta').textContent = kd>0 ? ('+'+eur2.format(kd)+'/mois') : 'aucune majoration (6 kVA)';
+  // majoration d'abonnement selon la puissance souscrite Enedis (plage selon l'offre)
+  const kvaSel=$('en_kva').value;
+  if(kvaSel==='6'){ $('en_kva_delta').textContent='aucune majoration (6 kVA)'; }
+  else { const vals=['ehc','et','tsc','dyn'].map(k=>KVA_INC[k][kvaSel]), lo=Math.min(...vals), hi=Math.max(...vals);
+    $('en_kva_delta').textContent='+'+eur2.format(lo)+' à +'+eur2.format(hi)+'/mois selon l\'offre'; }
   // range labels
   $('conso_v').textContent=num.format(v('conso'))+' kWh/mois';
   $('horizon_v').textContent=horizon+' mois ('+(horizon/12).toFixed(1)+' ans)';
