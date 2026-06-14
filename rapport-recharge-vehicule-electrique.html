@@ -208,6 +208,14 @@
       <div class="field"><label for="en_pref">Contribution individuelle préfinancement €</label><input type="number" id="en_pref" value="500"><span class="hint">Montant brut. Plafond 2026 : 456 € à 2 267 € TTC selon puissance/coût travaux.</span></div>
       <div class="field"><label for="en_cat">Borne + pose — prix catalogue €</label><input type="number" id="en_cat" value="1900"><span class="hint">Vous achetez votre borne et la faites poser.</span></div>
       <div class="field"><label for="en_aid">Aides à déduire (ADVENIR, etc.) €</label><input type="number" id="en_aid" value="950"><span class="hint">ADVENIR : 50 % du coût HT, plafonné à 1 000 € (barème depuis le 1/4/2026). Reste à charge borne : <b id="en_net"></b></span></div>
+      <div class="field"><label for="en_kva">Puissance souscrite (compteur VE)</label>
+        <select id="en_kva" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:14px">
+          <option value="6">6 kVA — recharge ≤ ~6 kW (borne 3,7 kW)</option>
+          <option value="9">9 kVA — recharge ≤ ~7,4 kW (monophasé)</option>
+          <option value="12">12 kVA triphasé — recharge ≤ ~11 kW</option>
+        </select>
+        <span class="hint">Majore l'abonnement de <b>toutes</b> les offres Enedis : <span id="en_kva_delta"></span> (part réseau régulée). Sans effet sur ZePlug.</span>
+      </div>
     </div>
 
     <div class="toolbar" style="margin-top:24px">
@@ -267,6 +275,7 @@
     </div>
 
     <h3 style="margin-top:22px">Détail des fournisseurs (solution Enedis)</h3>
+    <p class="sub">Les abonnements ci-dessous sont ceux d'un compteur <strong>6 kVA</strong>. La <strong>puissance souscrite</strong> choisie plus haut (6 / 9 / 12 kVA) majore automatiquement ces abonnements de l'incrément réseau régulé, et conditionne la puissance de recharge possible (~6 / ~7,4 / ~11 kW).</p>
     <div class="cols-2" style="margin-top:14px">
       <fieldset>
         <legend><input type="checkbox" id="on_ehc" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--ehc)"></span>Enedis + EDF Heures Pleines / Creuses</legend>
@@ -519,7 +528,7 @@ const INPUTS = ['conso','horizon','partHC','veff','vbat','infl_on','infl_rate','
   'zp1_name','zp1_cat','zp1_aid','zp1_abo','zp1_hc','zp1_hp',
   'zp2_name','zp2_cat','zp2_aid','zp2_abo','zp2_hc','zp2_hp',
   'zp3_name','zp3_cat','zp3_aid','zp3_abo','zp3_hc','zp3_hp',
-  'en_pref','en_cat','en_aid',
+  'en_pref','en_cat','en_aid','en_kva',
   'ehc_abo','ehc_hc','ehc_hp','t_abo','t_bl_hc','t_bl_hp','t_bc_hc','t_bc_hp',
   't_rg_hc','t_rg_hp','t_nbl','t_nbc','t_nrg','t_flex','t_pbl','t_pbc','t_prg',
   'tsc_abo','tsc_sc','tsc_hp','dyn_abo','dyn_kwh',
@@ -561,6 +570,9 @@ function buildScenarios(){
   const zp3Net = net('zp3_cat','zp3_aid');
   const enBorneNet = net('en_cat','en_aid');
   const enInstall = v('en_pref')+enBorneNet;
+  // majoration d'abonnement selon la puissance souscrite (incrément réseau régulé, €/mois)
+  const KVA_DELTA = {'6':0, '9':4.40, '12':8.25};
+  const kvaDelta = KVA_DELTA[$('en_kva').value] || 0;
   const zpRem = v('zp_remise');           // remise €/mois sur l'abonnement ZePlug
   const zpRemMois = v('zp_remmois');       // durée de la remise (mois)
   // affichage des restes à charge
@@ -579,15 +591,15 @@ function buildScenarios(){
     {key:'zp3', name:$('zp3_name').value||'ZePlug 3', color:COLORS.zp3, install:zp3Net,
      abo:v('zp3_abo'), kwh:mix(v('zp3_hc'),v('zp3_hp')), rem:zpRem, remMois:zpRemMois},
     {key:'ehc', name:'Enedis + EDF HP/HC', color:COLORS.ehc, install:enInstall,
-     abo:v('ehc_abo'), kwh:mix(v('ehc_hc'),v('ehc_hp')), rem:0, remMois:0},
+     abo:v('ehc_abo')+kvaDelta, kwh:mix(v('ehc_hc'),v('ehc_hp')), rem:0, remMois:0},
     {key:'et', name:'Enedis + EDF Tempo', color:COLORS.et, install:enInstall,
-     abo:v('t_abo'), kwh:teff, rem:0, remMois:0},
+     abo:v('t_abo')+kvaDelta, kwh:teff, rem:0, remMois:0},
     {key:'tsc', name:'Enedis + TotalEnergies Charge’Heures', color:COLORS.tsc, install:enInstall,
-     abo:v('tsc_abo'), kwh:mix(v('tsc_sc'),v('tsc_hp')), rem:0, remMois:0},
+     abo:v('tsc_abo')+kvaDelta, kwh:mix(v('tsc_sc'),v('tsc_hp')), rem:0, remMois:0},
     {key:'dyn', name:'Enedis + tarif dynamique (Octopus)', color:COLORS.dyn, install:enInstall,
-     abo:v('dyn_abo'), kwh:v('dyn_kwh'), rem:0, remMois:0},
+     abo:v('dyn_abo')+kvaDelta, kwh:v('dyn_kwh'), rem:0, remMois:0},
     {key:'cust', name:'Enedis + '+($('cust_name').value||'fournisseur perso'), color:COLORS.cust, install:enInstall,
-     abo:v('cust_abo'), kwh:mix(v('cust_hc'),v('cust_hp')), rem:0, remMois:0},
+     abo:v('cust_abo')+kvaDelta, kwh:mix(v('cust_hc'),v('cust_hp')), rem:0, remMois:0},
   ].filter(s=>{ const cb=$('on_'+s.key); return !cb || cb.checked; })   // scénarios activés uniquement
    .map(s=>{
     s.monthly = s.abo + conso*s.kwh;                       // coût mensuel régime permanent (année 0)
@@ -891,7 +903,7 @@ function renderSpeed(){
   });
   // note dynamique selon le besoin quotidien
   const p37=3.7*kmPerKwh, daysCovered37=(3.7*8)/dayNeed; // combien de jours de conso couvre une nuit à 3.7kW
-  $('speednote').innerHTML=`<strong>💡 À retenir.</strong> Avec votre profil (${num.format(conso)} kWh/mois ≈ ${dayNeed.toFixed(1)} kWh/jour, soit ${Math.round(dayNeed*100/eff)} km/jour), une borne <strong>3,7 kW recharge ~${Math.round(p37)} km par heure</strong> : une nuit de 8 h en heures creuses récupère ~${Math.round(3.7*8*100/eff)} km, ce qui couvre <strong>${daysCovered37>=1?'largement':'à peine'}</strong> votre besoin quotidien. La 3,7 kW (la moins chère) convient donc bien à une <strong>recharge nocturne d'un usage modéré</strong>, mais montre ses limites si vous devez : faire le plein vite, récupérer beaucoup d'autonomie sur une fenêtre courte, ou si vous roulez beaucoup. Pour ces cas, privilégiez 7,4 / 11 / 22 kW — et notez qu'avec ZePlug monter en puissance fait grimper l'abonnement, alors qu'avec Enedis le choix de la puissance est libre et découplé du prix de l'énergie. Comptez aussi qu'une recharge 20→80 % d'une batterie ${bat} kWh prend <strong>${fmtH((0.6*bat)/3.7)} en 3,7 kW</strong> contre <strong>${fmtH((0.6*bat)/11)} en 11 kW</strong>.`;
+  $('speednote').innerHTML=`<strong>💡 À retenir.</strong> Avec votre profil (${num.format(conso)} kWh/mois ≈ ${dayNeed.toFixed(1)} kWh/jour, soit ${Math.round(dayNeed*100/eff)} km/jour), une borne <strong>3,7 kW recharge ~${Math.round(p37)} km par heure</strong> : une nuit de 8 h en heures creuses récupère ~${Math.round(3.7*8*100/eff)} km, ce qui couvre <strong>${daysCovered37>=1?'largement':'à peine'}</strong> votre besoin quotidien. La 3,7 kW (la moins chère) convient donc bien à une <strong>recharge nocturne d'un usage modéré</strong>, mais montre ses limites si vous devez : faire le plein vite, récupérer beaucoup d'autonomie sur une fenêtre courte, ou si vous roulez beaucoup. Pour ces cas, privilégiez 7,4 / 11 / 22 kW. ⚠️ Dans les <strong>deux</strong> solutions, monter en puissance coûte plus cher : chez ZePlug via un abonnement plus élevé ; côté Enedis via une <strong>puissance souscrite (kVA) plus élevée</strong>, donc un abonnement Enedis plus cher (au-delà d'environ 6 kW, il faut passer au triphasé). Repère utile : un abonnement <strong>6 kVA</strong> (celui des tarifs EDF par défaut ici) plafonne la recharge à <strong>~6 kW</strong> — la 3,7 kW passe, mais la 7,4 kW réclame ~9 kVA et la 11 kW du triphasé ; pensez alors à augmenter l'abonnement dans les paramètres. Comptez aussi qu'une recharge 20→80 % d'une batterie ${bat} kWh prend <strong>${fmtH((0.6*bat)/3.7)} en 3,7 kW</strong> contre <strong>${fmtH((0.6*bat)/11)} en 11 kW</strong>.`;
 }
 
 function renderVerdict(scen,horizon){
@@ -950,6 +962,10 @@ function recompute(){
   $('infl_rate').disabled=!inflOn;
   $('infl_rate').style.opacity=inflOn?'1':'0.45';
   $('infl_v').textContent=inflOn? (v('infl_rate')+' %/an') : '(désactivée)';
+  // majoration d'abonnement selon la puissance souscrite Enedis
+  const KVA_DELTA_UI={'6':0,'9':4.40,'12':8.25};
+  const kd=KVA_DELTA_UI[$('en_kva').value]||0;
+  $('en_kva_delta').textContent = kd>0 ? ('+'+eur2.format(kd)+'/mois') : 'aucune majoration (6 kVA)';
   // range labels
   $('conso_v').textContent=num.format(v('conso'))+' kWh/mois';
   $('horizon_v').textContent=horizon+' mois ('+(horizon/12).toFixed(1)+' ans)';
@@ -994,6 +1010,7 @@ $('toggleAdvanced').addEventListener('click',()=>{
 INPUTS.forEach(id=>{$(id).addEventListener('input',recompute);});
 $('t_avoid').addEventListener('input',recompute);
 ENABLERS.forEach(id=>{$(id).addEventListener('change',recompute);});
+$('en_kva').addEventListener('change',recompute);
 $('reset').addEventListener('click',()=>{
   INPUTS.forEach(id=>{const el=$(id); if(el.type==='checkbox')el.checked=DEFAULTS[id];else el.value=DEFAULTS[id];});
   $('t_avoid').checked=DEFAULTS['t_avoid'];
