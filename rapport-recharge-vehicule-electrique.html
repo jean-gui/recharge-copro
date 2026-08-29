@@ -174,7 +174,7 @@
       <div class="field">
         <label for="conso">Consommation mensuelle de recharge <span class="rangeval" id="conso_v"></span></label>
         <input type="range" id="conso" min="20" max="800" step="10" value="200">
-        <span class="hint">kWh/mois. ~200 kWh ≈ 1 200 km/mois (≈ 16 kWh/100 km).</span>
+        <span class="hint" id="conso_hint">kWh/mois.</span>
       </div>
       <div class="field">
         <label for="horizon">Horizon d'analyse <span class="rangeval" id="horizon_v"></span></label>
@@ -189,7 +189,7 @@
       <div class="field">
         <label for="veff">Consommation du véhicule (kWh/100 km)</label>
         <input type="number" id="veff" value="16" step="0.5">
-        <span class="hint">Sert à convertir la puissance en autonomie récupérée.</span>
+        <span class="hint">Convertit l'énergie en autonomie. La modifier ajuste la consommation mensuelle ci-dessus <strong>à kilométrage constant</strong>.</span>
       </div>
       <div class="field">
         <label for="vbat">Capacité de la batterie (kWh)</label>
@@ -988,6 +988,8 @@ function recompute(){
     $('en_kva_delta').textContent='+'+eur2.format(lo)+' à +'+eur2.format(hi)+'/mois selon l\'offre'; }
   // range labels
   $('conso_v').textContent=num.format(v('conso'))+' kWh/mois';
+  const kmMois = v('conso')/(v('veff')||16)*100;   // kilométrage déduit de la conso et de la conso véhicule
+  $('conso_hint').innerHTML='kWh/mois. ≈ <strong>'+num.format(Math.round(kmMois))+' km/mois</strong> à '+v('veff')+' kWh/100 km.';
   $('horizon_v').textContent=horizon+' mois ('+(horizon/12).toFixed(1)+' ans)';
   $('partHC_v').textContent=v('partHC')+' %';
   renderSpeed();
@@ -1027,12 +1029,26 @@ $('toggleAdvanced').addEventListener('click',()=>{
 });
 
 // listeners
+// Liaison conso mensuelle (kWh/mois) <-> conso véhicule (kWh/100 km) : à kilométrage constant.
+// Attaché AVANT le listener générique pour que 'conso' soit ajusté avant le recompute.
+let lastVeff = parseFloat($('veff').value) || 16;
+$('veff').addEventListener('input',()=>{
+  const newVeff = parseFloat($('veff').value);
+  if(newVeff>0 && lastVeff>0){
+    const km = v('conso')/lastVeff*100;                 // kilométrage à conserver
+    const c = $('conso'), step=parseFloat(c.step)||1, min=parseFloat(c.min)||0, max=parseFloat(c.max)||Infinity;
+    let newConso = Math.round(km*newVeff/100/step)*step;
+    c.value = Math.min(max, Math.max(min, newConso));
+  }
+  if(newVeff>0) lastVeff = newVeff;
+});
 INPUTS.forEach(id=>{$(id).addEventListener('input',recompute);});
 $('t_avoid').addEventListener('input',recompute);
 ENABLERS.forEach(id=>{$(id).addEventListener('change',recompute);});
 $('en_kva').addEventListener('change',recompute);
 $('reset').addEventListener('click',()=>{
   INPUTS.forEach(id=>{const el=$(id); if(el.type==='checkbox')el.checked=DEFAULTS[id];else el.value=DEFAULTS[id];});
+  lastVeff = parseFloat(DEFAULTS['veff']) || 16;
   $('t_avoid').checked=DEFAULTS['t_avoid'];
   ENABLERS.forEach(id=>{$(id).checked=DEFAULTS[id];});
   Object.keys(hidden).forEach(k=>delete hidden[k]);
