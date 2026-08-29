@@ -322,23 +322,23 @@
       <fieldset>
         <legend><input type="checkbox" id="on_tsc" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--tsc)"></span>TotalEnergies Charge'Heures</legend>
         <div class="cols-2">
-          <div class="field"><label for="tsc_abo">Abonnement €/mois</label><input type="number" id="tsc_abo" value="15.65" step="0.01"></div>
+          <div class="field"><label for="tsc_abo">Abonnement €/mois</label><input type="number" id="tsc_abo" value="15.69" step="0.01"></div>
           <div class="field"><label for="tsc_psc">% des creuses en super creuses</label><input type="number" id="tsc_psc" value="80" min="0" max="100" step="5"></div>
-          <div class="field"><label for="tsc_sc">kWh super creuses €</label><input type="number" id="tsc_sc" value="0.1337" step="0.0001"></div>
-          <div class="field"><label for="tsc_hc">kWh creuses €</label><input type="number" id="tsc_hc" value="0.1579" step="0.0001"></div>
-          <div class="field"><label for="tsc_hp">kWh pleines €</label><input type="number" id="tsc_hp" value="0.2305" step="0.0001"></div>
+          <div class="field"><label for="tsc_sc">kWh super creuses €</label><input type="number" id="tsc_sc" value="0.1335" step="0.0001"></div>
+          <div class="field"><label for="tsc_hc">kWh creuses €</label><input type="number" id="tsc_hc" value="0.1576" step="0.0001"></div>
+          <div class="field"><label for="tsc_hp">kWh pleines €</label><input type="number" id="tsc_hp" value="0.2302" step="0.0001"></div>
           <div class="field"></div>
-          <div class="field" style="grid-column:1/-1"><span class="hint">3 plages : super creuses 2 h–6 h (0,1337 €), creuses 23 h–2 h & 6 h–7 h (0,1579 €), pleines (0,2305 €). La « part en heures creuses » globale couvre super creuses + creuses ; ce % répartit cette part entre les deux.</span></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">3 plages : super creuses 2 h–6 h (0,1335 €), creuses 23 h–2 h & 6 h–7 h (0,1576 €), pleines (0,2302 €). La « part en heures creuses » globale couvre super creuses + creuses ; ce % répartit cette part entre les deux.</span></div>
         </div>
       </fieldset>
       <fieldset>
         <legend><input type="checkbox" id="on_dyn" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--dyn)"></span>Octopus Go</legend>
         <div class="cols-2">
-          <div class="field"><label for="dyn_abo">Abonnement €/mois</label><input type="number" id="dyn_abo" value="15.65" step="0.01"></div>
+          <div class="field"><label for="dyn_abo">Abonnement €/mois</label><input type="number" id="dyn_abo" value="15.86" step="0.01"></div>
           <div class="field"></div>
-          <div class="field"><label for="dyn_hc">kWh creuses €</label><input type="number" id="dyn_hc" value="0.1251" step="0.0001"></div>
-          <div class="field"><label for="dyn_hp">kWh pleines €</label><input type="number" id="dyn_hp" value="0.2132" step="0.0001"></div>
-          <div class="field" style="grid-column:1/-1"><span class="hint">Offre HP/HC indexée TRV, HC nocturnes ~41 % sous les HP (idéale recharge programmée). ⚠️ <em>Intelligent Octopus</em> (~0,08 €/kWh) est réservé aux <strong>maisons individuelles</strong> : non éligible sur un compteur VE de copro.</span></div>
+          <div class="field"><label for="dyn_hc">kWh creuses €</label><input type="number" id="dyn_hc" value="0.1157" step="0.0001"></div>
+          <div class="field"><label for="dyn_hp">kWh pleines €</label><input type="number" id="dyn_hp" value="0.2313" step="0.0001"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Offre HP/HC dédiée VE, 8 h creuses/jour, HC nocturnes ~50 % sous les HP (idéale recharge programmée) ; part fourniture bloquée 24 mois. ⚠️ <em>Intelligent Octopus</em> (~0,08 €/kWh) est réservé aux <strong>maisons individuelles</strong> : non éligible sur un compteur VE de copro.</span></div>
         </div>
       </fieldset>
       <fieldset>
@@ -504,15 +504,17 @@
           <li><strong>Prime ADVENIR — point de recharge individuel en copropriété</strong> : depuis le 1ᵉʳ avril 2026, <strong>50 % du coût HT plafonné à 1 000 €</strong> (contre 600 € auparavant). S'applique aux dossiers votés en AG à partir du 1/4/2026. Pour une borne + pose à ~1 900 €, l'aide atteint ~950 € (sous le plafond).</li>
           <li><strong>EDF Heures Pleines/Creuses</strong> (grille Tarif Bleu au 1ᵉʳ août 2026) : 0,2142 € HP / 0,1589 € HC ; abonnement 6 kVA 15,86 €/mois (9 kVA 19,88 € / 12 kVA 23,76 €).</li>
           <li><strong>EDF Tempo</strong> (grille Tarif Bleu au 1ᵉʳ août 2026) : Bleu 0,1654 HP / 0,1356 HC ; Blanc 0,1921 / 0,1536 ; Rouge 0,7295 / 0,1615 ; 300 jours bleus, 43 blancs, 22 rouges ; abonnement 6 kVA 15,80 €/mois (9 kVA 19,70 € / 12 kVA 23,50 €).</li>
-          <li><strong>TotalEnergies Charge'Heures</strong> (grille 1ᵉʳ juin 2026) : HP 0,2305 € · HC 0,1579 € · <strong>super creuses 2 h–6 h 0,1337 €</strong> ; abonnement TTC 6 kVA 15,65 € / 9 kVA 19,83 € / 12 kVA 23,93 €/mois.</li>
-          <li><strong>Octopus Go</strong> (offre VE, indexée TRV) : <strong>HP 0,2132 € · HC 0,1251 €</strong> (HC ~41 % sous les HP) ; abonnement 6 kVA 187,80 €/an (15,65 €/mois). <em>Intelligent Octopus</em> (recharge pilotée, qui pourrait descendre ~0,08 €/kWh) est <strong>réservé aux maisons individuelles</strong> et donc <strong>non éligible</strong> sur un compteur VE de copropriété ; vérifier aussi qu'Octopus accepte un point de livraison secondaire dédié.</li>
+          <li><strong>TotalEnergies Charge'Heures</strong> (grille août 2026) : HP 0,2302 € · HC 0,1576 € · <strong>super creuses 2 h–6 h 0,1335 €</strong> ; abonnement TTC 6 kVA 15,69 € / 9 kVA 19,90 € / 12 kVA 24,01 €/mois. Prix librement fixé par TotalEnergies, révisable jusqu'à 2×/an.</li>
+          <li><strong>Octopus Go</strong> (offre VE, août 2026) : <strong>HP 0,2313 € · HC 0,1157 €</strong> (8 h creuses/jour, HC ~50 % sous les HP) ; abonnement 6 kVA 190,32 €/an (15,86 €/mois) ; part fourniture bloquée 24 mois. <em>Intelligent Octopus</em> (recharge pilotée, qui pourrait descendre ~0,08 €/kWh) est <strong>réservé aux maisons individuelles</strong> et donc <strong>non éligible</strong> sur un compteur VE de copropriété ; vérifier aussi qu'Octopus accepte un point de livraison secondaire dédié.</li>
         </ul>
         <p>Sources : <a href="https://www.zeplug.com/news/abonnement-borne-de-recharge" target="_blank">ZePlug</a>,
         <a href="https://www.enedis.fr/reseau-electrique-auto-prefinancement" target="_blank">Enedis – réseau électrique auto</a>,
         <a href="https://www.enedis.fr/conditions-prefinancement-infrastructure-recharge" target="_blank">Enedis – conditions préfinancement</a>,
         <a href="https://particulier.edf.fr/content/dam/2-Actifs/Documents/Offres/Grille_prix_Tarif_Bleu.pdf" target="_blank">EDF – grille Tarif Bleu (PDF officiel, 1ᵉʳ août 2026)</a>,
         <a href="https://www.fournisseurs-electricite.com/fournisseurs/edf/tarifs/tempo/prix" target="_blank">Tarifs EDF Tempo</a>,
-        <a href="https://www.fournisseurs-electricite.com/fournisseurs/edf/tarifs/base" target="_blank">Tarif EDF Base</a>.
+        <a href="https://www.fournisseurs-electricite.com/fournisseurs/edf/tarifs/base" target="_blank">Tarif EDF Base</a>,
+        <a href="https://www.fournisseurs-electricite.com/fournisseurs/totalenergies/tarifs/charge-heures" target="_blank">TotalEnergies Charge'Heures</a>,
+        <a href="https://www.fournisseurs-electricite.com/fournisseurs/octopus-energy/tarifs" target="_blank">Octopus Energy</a>.
         Tarifs susceptibles d'évoluer — à vérifier au moment du vote en AG.</p>
       </div>
     </details>
@@ -552,7 +554,7 @@ const hidden = {}; // legend toggle state
 const KVA_INC = {
   ehc:  {'6':0, '9':4.02, '12':7.90},   // EDF HP/HC (réel, grille 1ᵉʳ août 2026)
   et:   {'6':0, '9':3.90, '12':7.70},   // EDF Tempo (réel, grille 1ᵉʳ août 2026)
-  tsc:  {'6':0, '9':4.18, '12':8.28},   // TotalEnergies Charge'Heures (réel)
+  tsc:  {'6':0, '9':4.21, '12':8.32},   // TotalEnergies Charge'Heures (réel, grille août 2026)
   dyn:  {'6':0, '9':4.18, '12':8.03},   // Octopus Go (réel)
   _def: {'6':0, '9':3.85, '12':7.57},   // fournisseur perso (estimation, part réseau régulée)
 };
