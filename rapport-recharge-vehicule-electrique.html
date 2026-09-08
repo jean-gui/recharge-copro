@@ -205,6 +205,14 @@
         <span class="hint">Fixe le prix des bornes <strong>ZePlug</strong> : l'installation en extérieur est nettement plus chère (grille ZePlug au 1ᵉʳ août 2026). Sans effet sur le coût de la borne Enedis, à saisir vous-même.</span>
       </div>
       <div class="field">
+        <label for="zp_timing">Commande ZePlug</label>
+        <select id="zp_timing" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:14px">
+          <option value="apres">Après travaux (cas général)</option>
+          <option value="avant">Avant travaux (commande anticipée)</option>
+        </select>
+        <span class="hint">Une commande passée <strong>avant</strong> la fin des travaux d'infrastructure ZePlug bénéficie d'une remise (~320-400 € sur les bornes 3,7 / 7,4 kW ; sans effet sur les 11 kW, non remisées).</span>
+      </div>
+      <div class="field">
         <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:8px"><input type="checkbox" id="infl_on" style="width:auto;flex:none"> Inflation des tarifs <span class="rangeval" id="infl_v"></span></label>
         <input type="number" id="infl_rate" value="4" step="0.5" min="0">
         <span class="hint">% par an, appliqué aux abonnements et au prix du kWh (revalorisés chaque année). L'installation n'est pas concernée. Pénalise davantage la solution au coût d'usage le plus élevé.</span>
@@ -237,7 +245,7 @@
       <div class="field"><label for="zp_remise">Remise de bienvenue ZePlug €/mois</label><input type="number" id="zp_remise" value="10" step="0.5"><span class="hint">« Ze Passe à l'Électrique » : −10 €/mois pour tout nouveau client.</span></div>
       <div class="field"><label for="zp_remmois">Durée de la remise (mois)</label><input type="number" id="zp_remmois" value="6"><span class="hint">Appliquée aux 3 formules ZePlug.</span></div>
     </div>
-    <p class="sub" style="margin:14px 0 6px">Prix des bornes fixés par le sélecteur <strong>« Emplacement du parking »</strong> ci-dessus, d'après la grille ZePlug au 1ᵉʳ août 2026 (prix « après travaux », ADVENIR et remises inclus) — intérieur : 899 / 1 149 / 2 459 € · extérieur : 2 399 / 2 599 / 4 459 € (3,7 / 7,4 / 11 kW). Une commande passée avant la fin des travaux d'infrastructure fait gagner ~320-400 € par borne. Abonnements réels : 14,90 € (3,7 kW) · 16,90 € (7,4 kW) · 26,90 € (11 kW). Prix du kWh à confirmer selon votre convention.</p>
+    <p class="sub" style="margin:14px 0 6px">Prix des bornes fixés par les sélecteurs <strong>« Emplacement du parking »</strong> et <strong>« Commande ZePlug »</strong> ci-dessus, d'après la grille ZePlug au 1ᵉʳ août 2026 (ADVENIR et remises inclus) — après travaux : intérieur 899 / 1 149 / 2 459 €, extérieur 2 399 / 2 599 / 4 459 € ; avant travaux : intérieur 579 / 799 / 2 459 €, extérieur 1 999 / 2 199 / 4 459 € (3,7 / 7,4 / 11 kW ; les 11 kW ne sont pas remisées). Abonnements réels : 14,90 € (3,7 kW) · 16,90 € (7,4 kW) · 26,90 € (11 kW). Prix du kWh à confirmer selon votre convention.</p>
     <div class="cfg-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
       <fieldset>
         <legend><input type="checkbox" id="on_zp1" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--zp1)"></span>ZePlug — Formule 1</legend>
@@ -550,6 +558,7 @@ const INPUTS = ['conso','horizon','partHC','veff','vbat','infl_on','infl_rate','
 INPUTS.forEach(id=>{const el=$(id); DEFAULTS[id]= el.type==='checkbox'?el.checked:el.value;});
 DEFAULTS['t_avoid']=$('t_avoid').checked;
 DEFAULTS['zp_loc']=$('zp_loc').value;
+DEFAULTS['zp_timing']=$('zp_timing').value;
 // cases d'activation de chaque scénario (cust décoché par défaut)
 const ENABLERS=['on_zp1','on_zp2','on_zp3','on_ehc','on_et','on_tsc','on_dyn','on_cust'];
 ENABLERS.forEach(id=>{DEFAULTS[id]=$(id).checked;});
@@ -569,14 +578,15 @@ const KVA_INC = {
 };
 const kvaDeltaFor = (key,kva)=> (KVA_INC[key]||KVA_INC._def)[kva] || 0;
 
-// Prix des bornes ZePlug (grille 01/08/2026, « après travaux », ADVENIR & remises inclus)
-// selon l'emplacement du parking. Reste à charge = ces montants (aides supplémentaires déduites).
+// Prix des bornes ZePlug (grille 01/08/2026, ADVENIR & remises inclus) selon l'emplacement
+// du parking et le moment de la commande. Les 11 kW ne sont pas remisées (avant = après).
 const ZP_PRICES = {
-  int: {zp1:899,  zp2:1149, zp3:2459},   // parking intérieur
-  ext: {zp1:2399, zp2:2599, zp3:4459},   // parking extérieur
+  int: {apres:{zp1:899,  zp2:1149, zp3:2459}, avant:{zp1:579,  zp2:799,  zp3:2459}},   // intérieur
+  ext: {apres:{zp1:2399, zp2:2599, zp3:4459}, avant:{zp1:1999, zp2:2199, zp3:4459}},   // extérieur
 };
 function applyZpLocation(){
-  const p = ZP_PRICES[$('zp_loc').value] || ZP_PRICES.int;
+  const loc = ZP_PRICES[$('zp_loc').value] || ZP_PRICES.int;
+  const p = loc[$('zp_timing').value] || loc.apres;
   $('zp1_cat').value = p.zp1;
   $('zp2_cat').value = p.zp2;
   $('zp3_cat').value = p.zp3;
@@ -1067,14 +1077,16 @@ $('veff').addEventListener('input',()=>{
 INPUTS.forEach(id=>{$(id).addEventListener('input',recompute);});
 $('t_avoid').addEventListener('input',recompute);
 ENABLERS.forEach(id=>{$(id).addEventListener('change',recompute);});
-// Emplacement du parking : réécrit les prix des bornes ZePlug puis recalcule.
+// Emplacement du parking / moment de la commande : réécrit les prix des bornes ZePlug puis recalcule.
 $('zp_loc').addEventListener('change',()=>{ applyZpLocation(); recompute(); });
+$('zp_timing').addEventListener('change',()=>{ applyZpLocation(); recompute(); });
 $('en_kva').addEventListener('change',recompute);
 $('reset').addEventListener('click',()=>{
   INPUTS.forEach(id=>{const el=$(id); if(el.type==='checkbox')el.checked=DEFAULTS[id];else el.value=DEFAULTS[id];});
   lastVeff = parseFloat(DEFAULTS['veff']) || 16;
   $('t_avoid').checked=DEFAULTS['t_avoid'];
   $('zp_loc').value=DEFAULTS['zp_loc'];
+  $('zp_timing').value=DEFAULTS['zp_timing'];
   ENABLERS.forEach(id=>{$(id).checked=DEFAULTS[id];});
   Object.keys(hidden).forEach(k=>delete hidden[k]);
   zoom1=null;
