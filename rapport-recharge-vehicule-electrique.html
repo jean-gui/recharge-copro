@@ -197,6 +197,14 @@
         <span class="hint">Pour estimer le temps d'une recharge 20 → 80 %.</span>
       </div>
       <div class="field">
+        <label for="zp_loc">Emplacement du parking</label>
+        <select id="zp_loc" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:14px">
+          <option value="int">Intérieur (sous-sol, box)</option>
+          <option value="ext">Extérieur</option>
+        </select>
+        <span class="hint">Fixe le prix des bornes <strong>ZePlug</strong> : l'installation en extérieur est nettement plus chère (grille ZePlug au 1ᵉʳ août 2026). Sans effet sur le coût de la borne Enedis, à saisir vous-même.</span>
+      </div>
+      <div class="field">
         <label style="flex-direction:row;align-items:center;justify-content:flex-start;gap:8px"><input type="checkbox" id="infl_on" style="width:auto;flex:none"> Inflation des tarifs <span class="rangeval" id="infl_v"></span></label>
         <input type="number" id="infl_rate" value="4" step="0.5" min="0">
         <span class="hint">% par an, appliqué aux abonnements et au prix du kWh (revalorisés chaque année). L'installation n'est pas concernée. Pénalise davantage la solution au coût d'usage le plus élevé.</span>
@@ -229,15 +237,15 @@
       <div class="field"><label for="zp_remise">Remise de bienvenue ZePlug €/mois</label><input type="number" id="zp_remise" value="10" step="0.5"><span class="hint">« Ze Passe à l'Électrique » : −10 €/mois pour tout nouveau client.</span></div>
       <div class="field"><label for="zp_remmois">Durée de la remise (mois)</label><input type="number" id="zp_remmois" value="6"><span class="hint">Appliquée aux 3 formules ZePlug.</span></div>
     </div>
-    <p class="sub" style="margin:14px 0 6px">Abonnements ZePlug réels par puissance : 14,90 € (3,7 kW) · 16,90 € (7,4 kW) · 26,90 € (11 kW). Prix du kWh à confirmer selon votre convention.</p>
+    <p class="sub" style="margin:14px 0 6px">Prix des bornes fixés par le sélecteur <strong>« Emplacement du parking »</strong> ci-dessus, d'après la grille ZePlug au 1ᵉʳ août 2026 (prix « après travaux », ADVENIR et remises inclus) — intérieur : 899 / 1 149 / 2 459 € · extérieur : 2 399 / 2 599 / 4 459 € (3,7 / 7,4 / 11 kW). Une commande passée avant la fin des travaux d'infrastructure fait gagner ~320-400 € par borne. Abonnements réels : 14,90 € (3,7 kW) · 16,90 € (7,4 kW) · 26,90 € (11 kW). Prix du kWh à confirmer selon votre convention.</p>
     <div class="cfg-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
       <fieldset>
         <legend><input type="checkbox" id="on_zp1" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--zp1)"></span>ZePlug — Formule 1</legend>
         <div class="cols-2">
           <div class="field" style="grid-column:1/-1"><label for="zp1_name">Nom</label><input type="text" id="zp1_name" value="ZePlug 3,7 kW" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px"></div>
-          <div class="field"><label for="zp1_cat">Borne — catalogue €</label><input type="number" id="zp1_cat" value="2199"></div>
-          <div class="field"><label for="zp1_aid">Aides à déduire €</label><input type="number" id="zp1_aid" value="1600"></div>
-          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp1_net"></b></span></div>
+          <div class="field"><label for="zp1_cat">Borne ZePlug — prix €</label><input type="number" id="zp1_cat" value="899"></div>
+          <div class="field"><label for="zp1_aid">Aides supplémentaires €</label><input type="number" id="zp1_aid" value="0"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp1_net"></b> <em>(prix ZePlug net d'ADVENIR et remises, fixé par l'emplacement du parking)</em></span></div>
           <div class="field"><label for="zp1_abo">Abonnement €/mois</label><input type="number" id="zp1_abo" value="14.90" step="0.1"></div>
           <div class="field"></div>
           <div class="field"><label for="zp1_hc">kWh creuses €</label><input type="number" id="zp1_hc" value="0.17" step="0.001"></div>
@@ -249,9 +257,9 @@
         <legend><input type="checkbox" id="on_zp2" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--zp2)"></span>ZePlug — Formule 2</legend>
         <div class="cols-2">
           <div class="field" style="grid-column:1/-1"><label for="zp2_name">Nom</label><input type="text" id="zp2_name" value="ZePlug 7,4 kW" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px"></div>
-          <div class="field"><label for="zp2_cat">Borne — catalogue €</label><input type="number" id="zp2_cat" value="2349"></div>
-          <div class="field"><label for="zp2_aid">Aides à déduire €</label><input type="number" id="zp2_aid" value="1600"></div>
-          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp2_net"></b></span></div>
+          <div class="field"><label for="zp2_cat">Borne ZePlug — prix €</label><input type="number" id="zp2_cat" value="1149"></div>
+          <div class="field"><label for="zp2_aid">Aides supplémentaires €</label><input type="number" id="zp2_aid" value="0"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp2_net"></b> <em>(prix ZePlug net d'ADVENIR et remises, fixé par l'emplacement du parking)</em></span></div>
           <div class="field"><label for="zp2_abo">Abonnement €/mois</label><input type="number" id="zp2_abo" value="16.90" step="0.1"></div>
           <div class="field"></div>
           <div class="field"><label for="zp2_hc">kWh creuses €</label><input type="number" id="zp2_hc" value="0.17" step="0.001"></div>
@@ -263,9 +271,9 @@
         <legend><input type="checkbox" id="on_zp3" checked style="width:auto;margin-right:7px;vertical-align:middle;accent-color:#4dabf7"><span class="dot" style="background:var(--zp3)"></span>ZePlug — Formule 3</legend>
         <div class="cols-2">
           <div class="field" style="grid-column:1/-1"><label for="zp3_name">Nom</label><input type="text" id="zp3_name" value="ZePlug 11 kW" style="background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px"></div>
-          <div class="field"><label for="zp3_cat">Borne — catalogue €</label><input type="number" id="zp3_cat" value="2459"></div>
-          <div class="field"><label for="zp3_aid">Aides à déduire €</label><input type="number" id="zp3_aid" value="0"></div>
-          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp3_net"></b> <em>(11 kW non éligible ADVENIR)</em></span></div>
+          <div class="field"><label for="zp3_cat">Borne ZePlug — prix €</label><input type="number" id="zp3_cat" value="2459"></div>
+          <div class="field"><label for="zp3_aid">Aides supplémentaires €</label><input type="number" id="zp3_aid" value="0"></div>
+          <div class="field" style="grid-column:1/-1"><span class="hint">Reste à charge borne : <b id="zp3_net"></b> <em>(11 kW non éligible ADVENIR ; fixé par l'emplacement du parking)</em></span></div>
           <div class="field"><label for="zp3_abo">Abonnement €/mois</label><input type="number" id="zp3_abo" value="26.90" step="0.1"></div>
           <div class="field"></div>
           <div class="field"><label for="zp3_hc">kWh creuses €</label><input type="number" id="zp3_hc" value="0.17" step="0.001"></div>
@@ -499,7 +507,7 @@
       <summary>Valeurs par défaut (mise à jour août 2026) & sources</summary>
       <div class="src" style="margin-top:10px">
         <ul>
-          <li><strong>ZePlug</strong> (page Immeubles & résidentiels, avril 2026) : bornes <em>après aides</em> — 3,7 kW <strong>599 €</strong> (catalogue 2 199 €), 7,4 kW <strong>749 €</strong> (2 349 €), 11 kW <strong>2 459 €</strong> (triphasé, non éligible ADVENIR). Aides = prime ADVENIR <strong>50 % des travaux plafonnée à 1 000 €</strong> (le plafond s'applique ici) + remise bienvenue 350 € + remise supplémentaire 250 € = <strong>1 600 €</strong> au total pour les 3,7/7,4 kW. Abonnement tout compris : <strong>14,90 €/mois (3,7 kW), 16,90 €/mois (7,4 kW), 26,90 €/mois (11 kW)</strong>, avec <strong>remise « Ze Passe à l'Électrique » de −10 €/mois les 6 premiers mois</strong>. kWh ~0,17 € creuses / ~0,28 € pleines (conventions 5 ans, à confirmer selon votre convention). ZePlug finance le compteur Enedis dédié de l'immeuble.</li>
+          <li><strong>ZePlug</strong> (grille officielle au 1ᵉʳ août 2026, TVA 5,5 %) : bornes « après travaux » <em>ADVENIR et remises déduits</em> — <strong>parking intérieur</strong> 3,7 kW 899 € · 7,4 kW 1 149 € · 11 kW 2 459 € · 22 kW 2 959 € ; <strong>parking extérieur</strong> 3,7 kW 2 399 € · 7,4 kW 2 599 € · 11 kW 4 459 € · 22 kW 4 959 €. Une commande passée <em>avant</em> la fin des travaux d'infrastructure ZePlug fait gagner ~320-400 € par borne. Les 11/22 kW ne sont pas éligibles ADVENIR. Abonnement tout compris : <strong>14,90 €/mois (3,7 kW), 16,90 €/mois (7,4 kW), 26,90 €/mois (11 kW)</strong>, avec <strong>remise « Ze Passe à l'Électrique » de −10 €/mois les 6 premiers mois</strong>. kWh 0,17 € creuses / 0,28 € pleines (convention 5 ans) ou 0,16 / 0,26 € (convention 10 ans / pré-financement Logivolt), à confirmer selon votre convention. ZePlug finance le compteur Enedis dédié de l'immeuble.</li>
           <li><strong>Enedis préfinancement</strong> : contribution individuelle 2026 entre 456 € et 2 267 € TTC selon puissance (9/12/36 kVA) et coût des travaux ; convention cadre de 20 ans ; remboursée uniquement par les utilisateurs.</li>
           <li><strong>Prime ADVENIR — point de recharge individuel en copropriété</strong> : depuis le 1ᵉʳ avril 2026, <strong>50 % du coût HT plafonné à 1 000 €</strong> (contre 600 € auparavant). S'applique aux dossiers votés en AG à partir du 1/4/2026. Pour une borne + pose à ~1 900 €, l'aide atteint ~950 € (sous le plafond).</li>
           <li><strong>EDF Heures Pleines/Creuses</strong> (grille Tarif Bleu au 1ᵉʳ août 2026) : 0,2142 € HP / 0,1589 € HC ; abonnement 6 kVA 15,86 €/mois (9 kVA 19,88 € / 12 kVA 23,76 €).</li>
@@ -507,7 +515,7 @@
           <li><strong>TotalEnergies Charge'Heures</strong> (grille officielle au 1ᵉʳ août 2026) : HP 0,2302 € · HC 0,1576 € · <strong>super creuses 2 h–6 h 0,1335 €</strong> (TTC) ; abonnement TTC 6 kVA 15,69 € / 9 kVA 19,90 € / 12 kVA 24,01 €/mois. Prix librement fixé par TotalEnergies, révisable jusqu'à 2×/an.</li>
           <li><strong>Octopus Go Fixe</strong> (grille officielle au 1ᵉʳ août 2026, 6 kVA) : <strong>HP 0,2302 € · HC 0,1335 €</strong> TTC (HTT : 0,1612 / 0,0806 — le « −50 % » d'Octopus est en HTT ; en TTC les HC sont ~42 % sous les HP) ; 8 h creuses/jour (dont ≥5 h la nuit) ; abonnement 6 kVA 15,86 €/mois (9 kVA 20,16 € / 12 kVA 24,13 €) ; part HTT bloquée 2 ans. <em>Intelligent Octopus</em> (recharge pilotée, qui pourrait descendre ~0,08 €/kWh) est <strong>réservé aux maisons individuelles</strong> et donc <strong>non éligible</strong> sur un compteur VE de copropriété ; vérifier aussi qu'Octopus accepte un point de livraison secondaire dédié.</li>
         </ul>
-        <p>Sources : <a href="https://www.zeplug.com/news/abonnement-borne-de-recharge" target="_blank">ZePlug</a>,
+        <p>Sources : <a href="https://go2.zeplug.com/tarifs-conditions" target="_blank">ZePlug — tarifs &amp; conditions</a>,
         <a href="https://www.enedis.fr/reseau-electrique-auto-prefinancement" target="_blank">Enedis – réseau électrique auto</a>,
         <a href="https://www.enedis.fr/conditions-prefinancement-infrastructure-recharge" target="_blank">Enedis – conditions préfinancement</a>,
         <a href="https://particulier.edf.fr/content/dam/2-Actifs/Documents/Offres/Grille_prix_Tarif_Bleu.pdf" target="_blank">EDF – grille Tarif Bleu (PDF officiel, 1ᵉʳ août 2026)</a>,
@@ -541,6 +549,7 @@ const INPUTS = ['conso','horizon','partHC','veff','vbat','infl_on','infl_rate','
   'cust_name','cust_abo','cust_hc','cust_hp'];
 INPUTS.forEach(id=>{const el=$(id); DEFAULTS[id]= el.type==='checkbox'?el.checked:el.value;});
 DEFAULTS['t_avoid']=$('t_avoid').checked;
+DEFAULTS['zp_loc']=$('zp_loc').value;
 // cases d'activation de chaque scénario (cust décoché par défaut)
 const ENABLERS=['on_zp1','on_zp2','on_zp3','on_ehc','on_et','on_tsc','on_dyn','on_cust'];
 ENABLERS.forEach(id=>{DEFAULTS[id]=$(id).checked;});
@@ -559,6 +568,19 @@ const KVA_INC = {
   _def: {'6':0, '9':3.85, '12':7.57},   // fournisseur perso (estimation, part réseau régulée)
 };
 const kvaDeltaFor = (key,kva)=> (KVA_INC[key]||KVA_INC._def)[kva] || 0;
+
+// Prix des bornes ZePlug (grille 01/08/2026, « après travaux », ADVENIR & remises inclus)
+// selon l'emplacement du parking. Reste à charge = ces montants (aides supplémentaires déduites).
+const ZP_PRICES = {
+  int: {zp1:899,  zp2:1149, zp3:2459},   // parking intérieur
+  ext: {zp1:2399, zp2:2599, zp3:4459},   // parking extérieur
+};
+function applyZpLocation(){
+  const p = ZP_PRICES[$('zp_loc').value] || ZP_PRICES.int;
+  $('zp1_cat').value = p.zp1;
+  $('zp2_cat').value = p.zp2;
+  $('zp3_cat').value = p.zp3;
+}
 
 function v(id){return parseFloat($(id).value)||0;}
 
@@ -1045,11 +1067,14 @@ $('veff').addEventListener('input',()=>{
 INPUTS.forEach(id=>{$(id).addEventListener('input',recompute);});
 $('t_avoid').addEventListener('input',recompute);
 ENABLERS.forEach(id=>{$(id).addEventListener('change',recompute);});
+// Emplacement du parking : réécrit les prix des bornes ZePlug puis recalcule.
+$('zp_loc').addEventListener('change',()=>{ applyZpLocation(); recompute(); });
 $('en_kva').addEventListener('change',recompute);
 $('reset').addEventListener('click',()=>{
   INPUTS.forEach(id=>{const el=$(id); if(el.type==='checkbox')el.checked=DEFAULTS[id];else el.value=DEFAULTS[id];});
   lastVeff = parseFloat(DEFAULTS['veff']) || 16;
   $('t_avoid').checked=DEFAULTS['t_avoid'];
+  $('zp_loc').value=DEFAULTS['zp_loc'];
   ENABLERS.forEach(id=>{$(id).checked=DEFAULTS[id];});
   Object.keys(hidden).forEach(k=>delete hidden[k]);
   zoom1=null;
